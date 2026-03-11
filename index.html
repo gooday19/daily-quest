@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAILY QUEST - 오늘의 퀘스트를 완수하라</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0d0d1a;
+    --bg-card: #141428;
+    --bg-input: #1a1a35;
+    --border: #2a2a4a;
+    --text-primary: #f0e6d3;
+    --text-secondary: #8b8fa3;
+    --gold: #e2b33e;
+    --gold-dim: #b8922e;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --red: #f87171;
+    --orange: #ff6b35;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .container {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* Header */
+  .header { text-align: center; padding: 28px 0 24px; }
+  .title {
+    font-family: 'Cinzel', serif;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    background: linear-gradient(135deg, #e2b33e 0%, #f5d77a 50%, #e2b33e 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* Level Bar */
+  .level-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .level-badge {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #1a1a35, #2a2a50);
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 900; font-size: 20px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+  .level-info { flex: 1; min-width: 0; }
+  .level-name { font-size: 14px; font-weight: 600; color: var(--gold); }
+  .level-track {
+    height: 6px; background: var(--bg-input);
+    border-radius: 3px; margin-top: 6px; overflow: hidden;
+  }
+  .level-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .level-pts { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .streak-badge { text-align: center; flex-shrink: 0; padding: 0 6px; }
+  .streak-num {
+    font-family: 'Cinzel', serif;
+    font-size: 22px; font-weight: 700; color: var(--orange);
+  }
+  .streak-label { font-size: 9px; color: var(--text-secondary); letter-spacing: 2px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 2px;
+    background: var(--bg-card);
+    border-radius: 12px; padding: 4px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1; padding: 11px 8px;
+    border: none; background: transparent;
+    color: var(--text-secondary);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; border-radius: 9px;
+    transition: all 0.25s;
+  }
+  .tab:hover { color: var(--text-primary); }
+  .tab.active {
+    background: var(--bg-input);
+    color: var(--gold);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  /* Card */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  /* Summary Stats */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .stat {
+    text-align: center;
+    padding: 14px 8px;
+    background: var(--bg-input);
+    border-radius: 12px;
+  }
+  .stat-val {
+    font-family: 'Cinzel', serif;
+    font-size: 22px; font-weight: 700;
+  }
+  .stat-label { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+  /* Input Area */
+  .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .input {
+    flex: 1; padding: 13px 16px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .input:focus { border-color: var(--gold); }
+  .input::placeholder { color: #555; }
+  .add-btn {
+    padding: 0 20px;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none; border-radius: 10px;
+    color: #0d0d1a; font-weight: 700;
+    font-size: 20px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    flex-shrink: 0;
+  }
+  .add-btn:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(226,179,62,0.3); }
+  .add-btn:active { transform: scale(0.97); }
+
+  /* Difficulty Buttons */
+  .diff-row { display: flex; gap: 6px; margin-bottom: 4px; }
+  .diff-btn {
+    flex: 1; padding: 9px 6px;
+    background: var(--bg-input);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer; text-align: center;
+    transition: all 0.2s;
+  }
+  .diff-btn:hover { opacity: 0.85; }
+  .diff-btn.active { border-color: currentColor; }
+  .diff-easy { color: var(--green); }
+  .diff-medium { color: var(--yellow); }
+  .diff-hard { color: var(--red); }
+
+  /* Date Navigation */
+  .date-nav {
+    display: flex; align-items: center;
+    justify-content: center; gap: 16px;
+    margin-bottom: 14px;
+  }
+  .date-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    padding: 7px 14px; cursor: pointer;
+    font-size: 16px;
+    transition: border-color 0.2s;
+  }
+  .date-btn:hover { border-color: var(--gold); }
+  .date-display {
+    font-family: 'Cinzel', serif;
+    font-size: 15px; font-weight: 600;
+    min-width: 150px; text-align: center;
+  }
+  .today-tag {
+    display: inline-block;
+    font-size: 9px; background: var(--gold);
+    color: #0d0d1a; padding: 2px 7px;
+    border-radius: 4px; margin-left: 6px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700; vertical-align: middle;
+  }
+
+  /* Todo Items */
+  .todo-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 14px;
+    background: var(--bg-input);
+    border-radius: 10px; margin-bottom: 8px;
+    transition: all 0.25s;
+    animation: fadeIn 0.3s ease;
+  }
+  .todo-item.completed { opacity: 0.45; }
+  .check {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s;
+    flex-shrink: 0; font-size: 13px; color: #0d0d1a;
+  }
+  .check:hover { border-color: var(--gold); }
+  .check.checked {
+    background: var(--gold);
+    border-color: var(--gold);
+    animation: checkPop 0.3s ease;
+  }
+  .todo-text {
+    flex: 1; font-size: 14px;
+    line-height: 1.5; word-break: break-word;
+  }
+  .todo-text.done {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+  }
+  .todo-pts {
+    font-family: 'Cinzel', serif;
+    font-size: 12px; font-weight: 600;
+    padding: 3px 9px; border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .del-btn {
+    background: none; border: none;
+    color: #444; cursor: pointer;
+    font-size: 18px; padding: 2px 6px;
+    transition: color 0.2s; flex-shrink: 0;
+  }
+  .del-btn:hover { color: var(--red); }
+
+  /* Empty State */
+  .empty {
+    text-align: center; padding: 48px 20px;
+    color: var(--text-secondary);
+  }
+  .empty-icon { font-size: 44px; margin-bottom: 12px; }
+
+  /* Chart */
+  .chart {
+    display: flex; align-items: flex-end;
+    gap: 6px; height: 110px; padding: 10px 0;
+  }
+  .bar-wrap {
+    flex: 1; display: flex;
+    flex-direction: column; align-items: center;
+    gap: 5px; height: 100%; justify-content: flex-end;
+  }
+  .bar {
+    width: 100%; border-radius: 4px 4px 0 0;
+    transition: height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-height: 2px;
+  }
+  .bar-label { font-size: 10px; color: var(--text-secondary); }
+  .bar-pts { font-size: 10px; font-weight: 600; color: var(--gold); }
+
+  /* Stats Detail Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .stats-grid-label { font-size: 12px; color: var(--text-secondary); }
+  .stats-grid-val {
+    font-size: 20px; font-weight: 700;
+    font-family: 'Cinzel', serif; margin-top: 2px;
+  }
+
+  /* Achievements */
+  .ach-counter {
+    font-size: 13px; color: var(--text-secondary);
+    text-align: center; margin-bottom: 14px;
+  }
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .ach {
+    text-align: center; padding: 16px 6px;
+    background: var(--bg-input);
+    border-radius: 12px; transition: all 0.2s;
+  }
+  .ach.locked { opacity: 0.25; filter: grayscale(1); }
+  .ach-icon { font-size: 30px; }
+  .ach-name { font-size: 11px; font-weight: 600; margin-top: 5px; }
+  .ach-desc { font-size: 9px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+
+  /* Achievement Popup */
+  .ach-popup {
+    position: fixed; top: 24px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 2px solid var(--gold);
+    border-radius: 16px; padding: 16px 28px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 8px 32px rgba(226,179,62,0.3), 0 0 60px rgba(226,179,62,0.1);
+    animation: slideDown 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+  }
+  .ach-popup-icon { font-size: 38px; }
+  .ach-popup-tag {
+    color: var(--gold); font-family: 'Cinzel', serif;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  }
+  .ach-popup-name {
+    color: var(--text-primary); font-family: 'Cinzel', serif;
+    font-size: 18px; font-weight: 700;
+  }
+  .ach-popup-desc { color: var(--text-secondary); font-size: 12px; }
+
+  /* Reset Button */
+  .reset-btn {
+    display: block; margin: 24px auto 0;
+    background: none; border: 1px solid #333;
+    color: #555; padding: 7px 18px;
+    border-radius: 8px; font-size: 11px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* Daily Quote */
+  .quote-banner {
+    background: linear-gradient(135deg, #1a1a35 0%, #1e1e3a 100%);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-banner::before {
+    content: '"';
+    position: absolute;
+    top: -8px; left: 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 60px;
+    color: rgba(226,179,62,0.1);
+    line-height: 1;
+  }
+  .quote-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+  }
+  .quote-author {
+    font-size: 11px;
+    color: var(--gold-dim);
+    margin-top: 8px;
+    text-align: right;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Music Player */
+  .music-player {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .music-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .music-btn:hover { transform: scale(1.08); box-shadow: 0 3px 12px rgba(226,179,62,0.3); }
+  .music-btn:active { transform: scale(0.95); }
+  .music-btn svg { width: 18px; height: 18px; fill: #0d0d1a; }
+  .music-info { flex: 1; min-width: 0; }
+  .music-title {
+    font-size: 12px; font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .music-sub { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+  .music-visualizer {
+    display: flex; align-items: flex-end;
+    gap: 2px; height: 20px; flex-shrink: 0;
+  }
+  .music-visualizer .vbar {
+    width: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: height 0.15s;
+    opacity: 0.6;
+  }
+  .music-visualizer.playing .vbar {
+    animation: vbarBounce 0.8s ease-in-out infinite alternate;
+    opacity: 1;
+  }
+  .music-visualizer.playing .vbar:nth-child(1) { animation-delay: 0s; }
+  .music-visualizer.playing .vbar:nth-child(2) { animation-delay: 0.15s; }
+  .music-visualizer.playing .vbar:nth-child(3) { animation-delay: 0.3s; }
+  .music-visualizer.playing .vbar:nth-child(4) { animation-delay: 0.1s; }
+  .music-visualizer.playing .vbar:nth-child(5) { animation-delay: 0.25s; }
+  .music-vol {
+    width: 60px; height: 4px;
+    background: var(--bg-input);
+    border-radius: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+  .music-vol::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+  }
+  .music-vol::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--gold-dim), var(--border));
+  }
+
+  @keyframes vbarBounce {
+    0% { height: 4px; }
+    100% { height: 18px; }
+  }
+
+  .hidden { display: none !important; }
+
+  /* Animations */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes checkPop {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateX(-50%) translateY(-30px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1 class="title">DAILY QUEST</h1>
+    <div class="subtitle">오늘의 퀘스트를 완수하라</div>
+  </div>
+
+  <!-- Level Bar -->
+  <!-- Daily Quote -->
+  <div class="quote-banner">
+    <div class="quote-text" id="quoteText"></div>
+    <div class="quote-author" id="quoteAuthor"></div>
+  </div>
+
+  <!-- Music Player -->
+  <div class="music-player">
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+      <svg id="playIcon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>
+    </button>
+    <div class="music-info">
+      <div class="music-title" id="musicTitle">Lo-fi Focus Beats</div>
+      <div class="music-sub">집중력 향상 배경음악</div>
+    </div>
+    <div class="music-visualizer" id="musicViz">
+      <div class="vbar" style="height:6px"></div>
+      <div class="vbar" style="height:10px"></div>
+      <div class="vbar" style="height:4px"></div>
+      <div class="vbar" style="height:14px"></div>
+      <div class="vbar" style="height:8px"></div>
+    </div>
+    <input type="range" class="music-vol" id="musicVol" min="0" max="100" value="40" oninput="setVolume(this.value)">
+  </div>
+
+  <!-- Level Bar (original) -->
+  <div class="level-bar">
+    <div class="level-badge" id="levelNum">1</div>
+    <div class="level-info">
+      <div class="level-name" id="levelName">견습생</div>
+      <div class="level-track"><div class="level-fill" id="levelFill" style="width:0%"></div></div>
+      <div class="level-pts" id="levelPts">0pts · 다음 레벨까지 200pts</div>
+    </div>
+    <div class="streak-badge">
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">STREAK</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="quest" onclick="switchTab('quest')">퀘스트</button>
+    <button class="tab" data-tab="stats" onclick="switchTab('stats')">통계</button>
+    <button class="tab" data-tab="achievements" onclick="switchTab('achievements')">업적</button>
+  </div>
+
+  <!-- QUEST TAB -->
+  <div id="tab-quest">
+    <!-- Date Nav -->
+    <div class="date-nav">
+      <button class="date-btn" onclick="changeDate(-1)">‹</button>
+      <div class="date-display" id="dateDisplay"></div>
+      <button class="date-btn" onclick="changeDate(1)">›</button>
+    </div>
+
+    <!-- Day Summary -->
+    <div class="summary">
+      <div class="stat">
+        <div class="stat-val" style="color:#e2b33e" id="dayPoints">0</div>
+        <div class="stat-label">오늘 점수</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="dayProgress">0/0</div>
+        <div class="stat-label">완료</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="dayRate">0%</div>
+        <div class="stat-label">달성률</div>
+      </div>
+    </div>
+
+    <!-- Add Todo -->
+    <div class="card">
+      <div class="input-row">
+        <input class="input" id="todoInput" placeholder="새로운 퀘스트 입력..." onkeydown="if(event.key==='Enter')addTodo()">
+        <button class="add-btn" onclick="addTodo()">+</button>
+      </div>
+      <div class="diff-row">
+        <button class="diff-btn diff-easy active" data-diff="easy" onclick="setDifficulty('easy')">◇ 쉬움 (10pt)</button>
+        <button class="diff-btn diff-medium" data-diff="medium" onclick="setDifficulty('medium')">◆ 보통 (25pt)</button>
+        <button class="diff-btn diff-hard" data-diff="hard" onclick="setDifficulty('hard')">★ 어려움 (50pt)</button>
+      </div>
+    </div>
+
+    <!-- Todo List -->
+    <div id="todoList"></div>
+  </div>
+
+  <!-- STATS TAB -->
+  <div id="tab-stats" class="hidden">
+    <div class="summary">
+      <div class="stat">
+        <div class="stat-val" style="color:#e2b33e" id="totalPoints">0</div>
+        <div class="stat-label">총 누적 점수</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="totalCompleted">0</div>
+        <div class="stat-label">총 완료 수</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" style="color:#ff6b35" id="maxStreak">0</div>
+        <div class="stat-label">최장 스트릭</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text-secondary)">최근 7일 점수</div>
+      <div class="chart" id="chart"></div>
+    </div>
+    <div class="card">
+      <div class="stats-grid">
+        <div>
+          <div class="stats-grid-label">레벨</div>
+          <div class="stats-grid-val" style="color:var(--gold)" id="statsLevel">Lv.1</div>
+        </div>
+        <div>
+          <div class="stats-grid-label">칭호</div>
+          <div class="stats-grid-val" style="color:var(--gold);font-family:'Noto Sans KR',sans-serif;font-size:16px" id="statsTitle">견습생</div>
+        </div>
+        <div>
+          <div class="stats-grid-label">완벽한 하루</div>
+          <div class="stats-grid-val" id="statsPerfect">0일</div>
+        </div>
+        <div>
+          <div class="stats-grid-label">어려움 완료</div>
+          <div class="stats-grid-val" style="color:var(--red)" id="statsHard">0개</div>
+        </div>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">데이터 초기화</button>
+  </div>
+
+  <!-- ACHIEVEMENTS TAB -->
+  <div id="tab-achievements" class="hidden">
+    <div class="ach-counter" id="achCounter">0/12 달성</div>
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+</div>
+
+<!-- Achievement Popup -->
+<div class="ach-popup hidden" id="achPopup" onclick="hideAchPopup()">
+  <div class="ach-popup-icon" id="achPopupIcon"></div>
+  <div>
+    <div class="ach-popup-tag">업적 달성!</div>
+    <div class="ach-popup-name" id="achPopupName"></div>
+    <div class="ach-popup-desc" id="achPopupDesc"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// Configuration
+// ═══════════════════════════════════════════
+const DIFF = {
+  easy:   { label:'쉬움', points:10, color:'#4ade80', icon:'◇' },
+  medium: { label:'보통', points:25, color:'#facc15', icon:'◆' },
+  hard:   { label:'어려움', points:50, color:'#f87171', icon:'★' },
+};
+
+const LEVEL_NAMES = ['견습생','초보 모험가','숙련된 전사','엘리트 기사','전설의 영웅','불멸의 챔피언','신화적 존재'];
+
+const ACHIEVEMENTS = [
+  { id:'first',   name:'첫 걸음',      desc:'첫 번째 할일 완료',   icon:'🌱', check: s => s.totalCompleted >= 1 },
+  { id:'ten',     name:'열정의 시작',   desc:'10개 할일 완료',      icon:'🔥', check: s => s.totalCompleted >= 10 },
+  { id:'fifty',   name:'꾸준한 실천가', desc:'50개 할일 완료',      icon:'💪', check: s => s.totalCompleted >= 50 },
+  { id:'hundred', name:'백전백승',      desc:'100개 할일 완료',     icon:'🏆', check: s => s.totalCompleted >= 100 },
+  { id:'pts100',  name:'100점 돌파',    desc:'누적 100점 달성',     icon:'⭐', check: s => s.totalPoints >= 100 },
+  { id:'pts500',  name:'500점 달성',    desc:'누적 500점 달성',     icon:'🌟', check: s => s.totalPoints >= 500 },
+  { id:'pts1000', name:'천점 마스터',   desc:'누적 1000점 달성',    icon:'👑', check: s => s.totalPoints >= 1000 },
+  { id:'streak3', name:'3일 연속',      desc:'3일 연속 달성',       icon:'🔗', check: s => s.maxStreak >= 3 },
+  { id:'streak7', name:'일주일 전사',   desc:'7일 연속 달성',       icon:'⚡', check: s => s.maxStreak >= 7 },
+  { id:'streak30',name:'한 달의 기적',  desc:'30일 연속 달성',      icon:'🌈', check: s => s.maxStreak >= 30 },
+  { id:'hard5',   name:'도전자',        desc:'어려움 5개 완료',     icon:'🎯', check: s => s.hardCompleted >= 5 },
+  { id:'perfect', name:'완벽한 하루',   desc:'하루 할일 전부 완료', icon:'✨', check: s => s.perfectDays >= 1 },
+];
+
+// ═══════════════════════════════════════════
+// State
+// ═══════════════════════════════════════════
+let state = loadState();
+let selectedDate = getToday();
+let currentDifficulty = 'easy';
+
+function defaultState() {
+  return {
+    todos: {},        // { '2026-03-11': [ {id, text, difficulty, completed} ] }
+    points: {},       // { '2026-03-11': 60 }
+    streak: { current: 0, max: 0, lastDate: null },
+    unlocked: [],     // achievement ids
+    totalCompleted: 0,
+    hardCompleted: 0,
+    perfectDays: 0,
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('dailyquest');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return defaultState();
+}
+
+function saveState() {
+  try { localStorage.setItem('dailyquest', JSON.stringify(state)); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════
+// Utilities
+// ═══════════════════════════════════════════
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getTotalPoints() {
+  return Object.values(state.points).reduce((a,b) => a+b, 0);
+}
+
+function getLevel(pts) {
+  return Math.floor(pts / 200) + 1;
+}
+
+function getLevelName(lvl) {
+  return LEVEL_NAMES[Math.min(lvl - 1, LEVEL_NAMES.length - 1)];
+}
+
+// ═══════════════════════════════════════════
+// Tab Switching
+// ═══════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('tab-quest').classList.toggle('hidden', tab !== 'quest');
+  document.getElementById('tab-stats').classList.toggle('hidden', tab !== 'stats');
+  document.getElementById('tab-achievements').classList.toggle('hidden', tab !== 'achievements');
+  if (tab === 'stats') renderStats();
+  if (tab === 'achievements') renderAchievements();
+}
+
+// ═══════════════════════════════════════════
+// Date Navigation
+// ═══════════════════════════════════════════
+function changeDate(delta) {
+  const d = new Date(selectedDate);
+  d.setDate(d.getDate() + delta);
+  selectedDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  renderQuest();
+}
+
+// ═══════════════════════════════════════════
+// Difficulty Selection
+// ═══════════════════════════════════════════
+function setDifficulty(diff) {
+  currentDifficulty = diff;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === diff));
+}
+
+// ═══════════════════════════════════════════
+// Add Todo
+// ═══════════════════════════════════════════
+function addTodo() {
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!state.todos[selectedDate]) state.todos[selectedDate] = [];
+  state.todos[selectedDate].push({
+    id: Date.now().toString(),
+    text,
+    difficulty: currentDifficulty,
+    completed: false,
+  });
+
+  input.value = '';
+  input.focus();
+  saveState();
+  renderQuest();
+}
+
+// ═══════════════════════════════════════════
+// Toggle Todo
+// ═══════════════════════════════════════════
+function toggleTodo(id) {
+  const todos = state.todos[selectedDate] || [];
+  const todo = todos.find(t => t.id === id);
+  if (!todo) return;
+
+  const wasCompleted = todo.completed;
+  todo.completed = !todo.completed;
+
+  // Points
+  const pts = DIFF[todo.difficulty].points;
+  if (!state.points[selectedDate]) state.points[selectedDate] = 0;
+  state.points[selectedDate] += wasCompleted ? -pts : pts;
+  state.points[selectedDate] = Math.max(0, state.points[selectedDate]);
+
+  // Counters
+  state.totalCompleted += wasCompleted ? -1 : 1;
+  if (todo.difficulty === 'hard') state.hardCompleted += wasCompleted ? -1 : 1;
+
+  // Perfect day check
+  const allDone = todos.length > 0 && todos.every(t => t.completed);
+  const wasPerfectBefore = wasCompleted
+    ? (todos.length > 0 && todos.filter(t => t.id !== id).every(t => t.completed) && true)
+    : false;
+
+  if (allDone && !wasCompleted) {
+    // Just became perfect
+    state.perfectDays++;
+  } else if (!allDone && wasCompleted) {
+    // Check if it was perfect before unchecking
+    const othersStillDone = todos.filter(t => t.id !== id).every(t => t.completed);
+    if (othersStillDone && todos.length > 1) {
+      // Was perfect, now not
+    }
+    // Simple approach: recount
+    recountPerfectDays();
+  }
+
+  // Streak
+  if (!wasCompleted && selectedDate === getToday()) {
+    updateStreak();
+  }
+
+  saveState();
+  checkAchievements();
+  renderQuest();
+  updateHeader();
+}
+
+function recountPerfectDays() {
+  let count = 0;
+  for (const date in state.todos) {
+    const todos = state.todos[date];
+    if (todos.length > 0 && todos.every(t => t.completed)) count++;
+  }
+  state.perfectDays = count;
+}
+
+function updateStreak() {
+  const today = getToday();
+  if (state.streak.lastDate === today) return; // Already updated today
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
+
+  if (state.streak.lastDate === yStr) {
+    state.streak.current++;
+  } else if (!state.streak.lastDate) {
+    state.streak.current = 1;
+  } else {
+    state.streak.current = 1;
+  }
+  state.streak.lastDate = today;
+  state.streak.max = Math.max(state.streak.max, state.streak.current);
+}
+
+// ═══════════════════════════════════════════
+// Delete Todo
+// ═══════════════════════════════════════════
+function deleteTodo(id) {
+  const todos = state.todos[selectedDate] || [];
+  const todo = todos.find(t => t.id === id);
+  if (!todo) return;
+
+  if (todo.completed) {
+    const pts = DIFF[todo.difficulty].points;
+    state.points[selectedDate] = Math.max(0, (state.points[selectedDate] || 0) - pts);
+    state.totalCompleted--;
+    if (todo.difficulty === 'hard') state.hardCompleted--;
+  }
+
+  state.todos[selectedDate] = todos.filter(t => t.id !== id);
+  recountPerfectDays();
+  saveState();
+  renderQuest();
+  updateHeader();
+}
+
+// ═══════════════════════════════════════════
+// Achievements
+// ═══════════════════════════════════════════
+function checkAchievements() {
+  const tp = getTotalPoints();
+  const stats = {
+    totalCompleted: state.totalCompleted,
+    totalPoints: tp,
+    maxStreak: state.streak.max,
+    hardCompleted: state.hardCompleted,
+    perfectDays: state.perfectDays,
+  };
+
+  let newlyUnlocked = null;
+  ACHIEVEMENTS.forEach(a => {
+    if (!state.unlocked.includes(a.id) && a.check(stats)) {
+      state.unlocked.push(a.id);
+      if (!newlyUnlocked) newlyUnlocked = a;
+    }
+  });
+
+  if (newlyUnlocked) {
+    showAchPopup(newlyUnlocked);
+    saveState();
+  }
+}
+
+function showAchPopup(ach) {
+  const popup = document.getElementById('achPopup');
+  document.getElementById('achPopupIcon').textContent = ach.icon;
+  document.getElementById('achPopupName').textContent = ach.name;
+  document.getElementById('achPopupDesc').textContent = ach.desc;
+  popup.classList.remove('hidden');
+  clearTimeout(window._achTimeout);
+  window._achTimeout = setTimeout(() => popup.classList.add('hidden'), 3500);
+}
+
+function hideAchPopup() {
+  document.getElementById('achPopup').classList.add('hidden');
+}
+
+// ═══════════════════════════════════════════
+// Render: Quest Tab
+// ═══════════════════════════════════════════
+function renderQuest() {
+  const todos = state.todos[selectedDate] || [];
+  const pts = state.points[selectedDate] || 0;
+  const completed = todos.filter(t => t.completed).length;
+  const total = todos.length;
+  const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+  // Date display
+  const dateEl = document.getElementById('dateDisplay');
+  dateEl.innerHTML = selectedDate + (selectedDate === getToday() ? '<span class="today-tag">TODAY</span>' : '');
+
+  // Day stats
+  document.getElementById('dayPoints').textContent = pts;
+  document.getElementById('dayProgress').textContent = `${completed}/${total}`;
+  document.getElementById('dayRate').textContent = `${rate}%`;
+  document.getElementById('dayRate').style.color = rate === 100 && total > 0 ? '#4ade80' : 'inherit';
+
+  // Todo list
+  const listEl = document.getElementById('todoList');
+  if (todos.length === 0) {
+    listEl.innerHTML = `<div class="empty"><div class="empty-icon">⚔️</div><div>오늘의 퀘스트를 등록해보세요</div></div>`;
+    return;
+  }
+
+  listEl.innerHTML = todos.map(t => {
+    const d = DIFF[t.difficulty];
+    return `
+      <div class="todo-item ${t.completed ? 'completed' : ''}">
+        <div class="check ${t.completed ? 'checked' : ''}"
+             style="${!t.completed ? 'border-color:' + d.color : ''}"
+             onclick="toggleTodo('${t.id}')">
+          ${t.completed ? '✓' : ''}
+        </div>
+        <div class="todo-text ${t.completed ? 'done' : ''}">${escapeHtml(t.text)}</div>
+        <div class="todo-pts" style="color:${d.color}">${d.icon}${d.points}</div>
+        <button class="del-btn" onclick="deleteTodo('${t.id}')">×</button>
+      </div>`;
+  }).join('');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ═══════════════════════════════════════════
+// Render: Header (Level & Streak)
+// ═══════════════════════════════════════════
+function updateHeader() {
+  const tp = getTotalPoints();
+  const lvl = getLevel(tp);
+  const progress = (tp % 200) / 200;
+  const remaining = 200 - (tp % 200);
+
+  document.getElementById('levelNum').textContent = lvl;
+  document.getElementById('levelName').textContent = getLevelName(lvl);
+  document.getElementById('levelFill').style.width = `${progress * 100}%`;
+  document.getElementById('levelPts').textContent = `${tp}pts · 다음 레벨까지 ${remaining}pts`;
+  document.getElementById('streakNum').textContent = state.streak.current;
+}
+
+// ═══════════════════════════════════════════
+// Render: Stats Tab
+// ═══════════════════════════════════════════
+function renderStats() {
+  const tp = getTotalPoints();
+  const lvl = getLevel(tp);
+
+  document.getElementById('totalPoints').textContent = tp;
+  document.getElementById('totalCompleted').textContent = state.totalCompleted;
+  document.getElementById('maxStreak').textContent = state.streak.max;
+  document.getElementById('statsLevel').textContent = `Lv.${lvl}`;
+  document.getElementById('statsTitle').textContent = getLevelName(lvl);
+  document.getElementById('statsPerfect').textContent = `${state.perfectDays}일`;
+  document.getElementById('statsHard').textContent = `${state.hardCompleted}개`;
+
+  // Chart: last 7 days
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+  }
+  const maxPts = Math.max(10, ...days.map(d => state.points[d] || 0));
+  const today = getToday();
+
+  document.getElementById('chart').innerHTML = days.map(d => {
+    const pts = state.points[d] || 0;
+    const h = maxPts > 0 ? (pts / maxPts) * 75 : 0;
+    const isToday = d === today;
+    const bg = isToday
+      ? 'linear-gradient(180deg, #e2b33e, #b8922e)'
+      : 'linear-gradient(180deg, #3a3a60, #2a2a48)';
+    return `
+      <div class="bar-wrap">
+        ${pts > 0 ? `<div class="bar-pts">${pts}</div>` : ''}
+        <div class="bar" style="height:${Math.max(h,2)}px;background:${bg}"></div>
+        <div class="bar-label">${d.slice(5).replace('-','/')}</div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// Render: Achievements Tab
+// ═══════════════════════════════════════════
+function renderAchievements() {
+  document.getElementById('achCounter').textContent = `${state.unlocked.length}/${ACHIEVEMENTS.length} 달성`;
+
+  document.getElementById('achGrid').innerHTML = ACHIEVEMENTS.map(a => {
+    const unlocked = state.unlocked.includes(a.id);
+    return `
+      <div class="ach ${unlocked ? '' : 'locked'}">
+        <div class="ach-icon">${a.icon}</div>
+        <div class="ach-name">${unlocked ? a.name : '???'}</div>
+        <div class="ach-desc">${a.desc}</div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// Reset
+// ═══════════════════════════════════════════
+function resetAll() {
+  if (confirm('모든 데이터를 초기화하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
+    state = defaultState();
+    saveState();
+    selectedDate = getToday();
+    renderQuest();
+    updateHeader();
+    renderStats();
+    renderAchievements();
+  }
+}
+
+// ═══════════════════════════════════════════
+// Daily Quotes
+// ═══════════════════════════════════════════
+const QUOTES = [
+  { text: "천 리 길도 한 걸음부터 시작된다.", author: "노자" },
+  { text: "오늘 할 수 있는 일을 내일로 미루지 마라.", author: "벤저민 프랭클린" },
+  { text: "작은 기회로부터 종종 위대한 업적이 시작된다.", author: "데모스테네스" },
+  { text: "성공이란 매일 반복하는 작은 노력들의 합이다.", author: "로버트 콜리어" },
+  { text: "행동이 모든 성공의 기본적인 열쇠이다.", author: "파블로 피카소" },
+  { text: "포기하지 않으면 실패란 없다.", author: "엘버트 허버드" },
+  { text: "위대한 일은 충동이 아니라 작은 일들의 연속으로 이루어진다.", author: "빈센트 반 고흐" },
+  { text: "지금 이 순간을 살아라. 미래는 저절로 다가온다.", author: "마하트마 간디" },
+  { text: "할 수 있다고 생각하면 할 수 있고, 할 수 없다고 생각하면 할 수 없다.", author: "헨리 포드" },
+  { text: "가장 어두운 밤도 끝나고 해는 반드시 뜬다.", author: "빅토르 위고" },
+  { text: "꿈을 이루려면 먼저 깨어 있어야 한다.", author: "J.M. 파워" },
+  { text: "실패는 성공의 어머니다.", author: "한국 속담" },
+  { text: "매일 조금씩 나아지는 것이 최고의 전략이다.", author: "존 우든" },
+  { text: "시작이 반이다.", author: "아리스토텔레스" },
+  { text: "오늘의 나는 어제의 나보다 나은 사람이 되자.", author: "무명" },
+  { text: "완벽을 목표로 하지 마라. 꾸준함을 목표로 하라.", author: "무명" },
+  { text: "세상에서 가장 용감한 행동은 스스로 생각하는 것이다.", author: "코코 샤넬" },
+  { text: "불가능이란 노력하지 않는 자의 변명이다.", author: "나폴레옹 보나파르트" },
+  { text: "습관이 처음엔 거미줄 같지만 나중엔 밧줄이 된다.", author: "한국 속담" },
+  { text: "오늘 심은 씨앗이 내일의 꽃이 된다.", author: "중국 속담" },
+  { text: "인생에서 가장 큰 위험은 아무런 위험도 감수하지 않는 것이다.", author: "마크 저커버그" },
+  { text: "배움에는 끝이 없고, 노력에는 보상이 따른다.", author: "무명" },
+  { text: "어제의 나를 이기는 것이 진정한 승리다.", author: "미야모토 무사시" },
+  { text: "할 일을 미루는 것은 인생을 미루는 것이다.", author: "세네카" },
+  { text: "작은 진전도 진전이다. 스스로를 격려하라.", author: "무명" },
+  { text: "열정 없이 이루어진 위대한 것은 없다.", author: "헤겔" },
+  { text: "오늘을 충실히 사는 사람에게 내일은 희망이 된다.", author: "무명" },
+  { text: "네가 할 수 있다고 믿는 순간, 이미 반은 이룬 것이다.", author: "시어도어 루스벨트" },
+  { text: "성공은 결과가 아니라 과정이다.", author: "아서 애쉬" },
+  { text: "한 번 더 시도하는 용기가 인생을 바꾼다.", author: "무명" },
+  { text: "위대함은 절대 포기하지 않는 데서 온다.", author: "윈스턴 처칠" },
+];
+
+function getDailyQuote() {
+  // Use date as seed so same quote shows all day
+  const today = getToday();
+  const seed = today.split('-').join('');
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+    hash |= 0;
+  }
+  const idx = Math.abs(hash) % QUOTES.length;
+  return QUOTES[idx];
+}
+
+function renderQuote() {
+  const q = getDailyQuote();
+  document.getElementById('quoteText').textContent = q.text;
+  document.getElementById('quoteAuthor').textContent = '— ' + q.author;
+}
+
+// ═══════════════════════════════════════════
+// Music Player (Web Audio API - Generated Lo-fi)
+// ═══════════════════════════════════════════
+let audioCtx = null;
+let musicPlaying = false;
+let musicNodes = {};
+let musicVolume = 0.4;
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // Master gain
+  const master = audioCtx.createGain();
+  master.gain.value = musicVolume;
+  master.connect(audioCtx.destination);
+
+  // Low-pass filter for lo-fi feel
+  const lofi = audioCtx.createBiquadFilter();
+  lofi.type = 'lowpass';
+  lofi.frequency.value = 800;
+  lofi.Q.value = 1;
+  lofi.connect(master);
+
+  musicNodes = { master, lofi, oscs: [] };
+}
+
+function createLofiChord(notes, startTime, duration) {
+  const { lofi } = musicNodes;
+  notes.forEach(freq => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(0.08, startTime + 0.3);
+    gain.gain.setValueAtTime(0.08, startTime + duration - 0.4);
+    gain.gain.linearRampToValueAtTime(0, startTime + duration);
+    osc.connect(gain);
+    gain.connect(lofi);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+    musicNodes.oscs.push(osc);
+  });
+}
+
+function scheduleLoop() {
+  if (!musicPlaying || !audioCtx) return;
+
+  // Lo-fi chord progression: Cmaj7 → Am7 → Fmaj7 → G7
+  const chords = [
+    [261.63, 329.63, 392.00, 493.88],  // Cmaj7
+    [220.00, 261.63, 329.63, 392.00],  // Am7
+    [174.61, 220.00, 261.63, 329.63],  // Fmaj7
+    [196.00, 246.94, 293.66, 349.23],  // G7
+  ];
+
+  const now = audioCtx.currentTime;
+  const beatLen = 2.5; // seconds per chord
+
+  chords.forEach((chord, i) => {
+    createLofiChord(chord, now + i * beatLen, beatLen);
+  });
+
+  // Add subtle noise texture
+  const bufferSize = audioCtx.sampleRate * chords.length * beatLen;
+  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const output = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    output[i] = (Math.random() * 2 - 1) * 0.01;
+  }
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = noiseBuffer;
+  const noiseGain = audioCtx.createGain();
+  noiseGain.gain.value = 0.3;
+  noise.connect(noiseGain);
+  noiseGain.connect(musicNodes.lofi);
+  noise.start(now);
+  noise.stop(now + chords.length * beatLen);
+
+  // Schedule next loop
+  musicNodes._timeout = setTimeout(scheduleLoop, chords.length * beatLen * 1000 - 200);
+}
+
+function toggleMusic() {
+  if (!musicPlaying) {
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicPlaying = true;
+    scheduleLoop();
+    document.getElementById('playIcon').style.display = 'none';
+    document.getElementById('pauseIcon').style.display = 'block';
+    document.getElementById('musicViz').classList.add('playing');
+  } else {
+    musicPlaying = false;
+    clearTimeout(musicNodes._timeout);
+    // Stop all oscillators gracefully
+    if (audioCtx) {
+      musicNodes.master.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+      setTimeout(() => {
+        musicNodes.oscs.forEach(o => { try { o.stop(); } catch(e){} });
+        musicNodes.oscs = [];
+        musicNodes.master.gain.value = musicVolume;
+      }, 400);
+    }
+    document.getElementById('playIcon').style.display = 'block';
+    document.getElementById('pauseIcon').style.display = 'none';
+    document.getElementById('musicViz').classList.remove('playing');
+  }
+}
+
+function setVolume(val) {
+  musicVolume = val / 100;
+  if (musicNodes.master) {
+    musicNodes.master.gain.value = musicVolume;
+  }
+}
+
+// ═══════════════════════════════════════════
+// Initialize
+// ═══════════════════════════════════════════
+renderQuote();
+renderQuest();
+updateHeader();
+</script>
+</body>
+</html>
