@@ -19,6 +19,8 @@
     --yellow: #facc15;
     --red: #f87171;
     --orange: #ff6b35;
+    --purple: #c084fc;
+    --cyan: #67e8f9;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -229,7 +231,7 @@
 
   /* Todo Items */
   .todo-item {
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; gap: 10px;
     padding: 13px 14px;
     background: var(--bg-input);
     border-radius: 10px; margin-bottom: 8px;
@@ -237,6 +239,9 @@
     animation: fadeIn 0.3s ease;
   }
   .todo-item.completed { opacity: 0.45; }
+  .todo-item.repeat-item {
+    border-left: 2px solid var(--purple);
+  }
   .check {
     width: 26px; height: 26px;
     border-radius: 50%;
@@ -254,6 +259,7 @@
   .todo-text {
     flex: 1; font-size: 14px;
     line-height: 1.5; word-break: break-word;
+    min-width: 0;
   }
   .todo-text.done {
     text-decoration: line-through;
@@ -266,6 +272,18 @@
     background: rgba(255,255,255,0.05);
     flex-shrink: 0; white-space: nowrap;
   }
+
+  /* Action buttons */
+  .todo-actions { display: flex; gap: 2px; flex-shrink: 0; }
+  .repeat-btn {
+    background: none; border: none;
+    color: #555; cursor: pointer;
+    font-size: 15px; padding: 2px 5px;
+    transition: color 0.2s; flex-shrink: 0;
+    border-radius: 4px;
+  }
+  .repeat-btn:hover { color: var(--purple); background: rgba(192,132,252,0.1); }
+  .repeat-btn.active-repeat { color: var(--purple); }
   .del-btn {
     background: none; border: none;
     color: #444; cursor: pointer;
@@ -273,6 +291,35 @@
     transition: color 0.2s; flex-shrink: 0;
   }
   .del-btn:hover { color: var(--red); }
+
+  /* Repeat copy banner */
+  .repeat-banner {
+    background: linear-gradient(135deg, rgba(192,132,252,0.1), rgba(192,132,252,0.05));
+    border: 1px solid rgba(192,132,252,0.3);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    animation: fadeIn 0.3s ease;
+  }
+  .repeat-banner-text { font-size: 13px; color: var(--purple); }
+  .repeat-copy-btn {
+    background: rgba(192,132,252,0.2);
+    border: 1px solid rgba(192,132,252,0.4);
+    border-radius: 7px;
+    color: var(--purple);
+    padding: 7px 14px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .repeat-copy-btn:hover { background: rgba(192,132,252,0.35); }
 
   /* Empty State */
   .empty {
@@ -316,6 +363,24 @@
     font-size: 13px; color: var(--text-secondary);
     text-align: center; margin-bottom: 14px;
   }
+  .ach-filter {
+    display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .ach-filter-btn {
+    padding: 5px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-size: 11px; cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .ach-filter-btn.active {
+    background: rgba(226,179,62,0.15);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
   .ach-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -325,10 +390,12 @@
     text-align: center; padding: 16px 6px;
     background: var(--bg-input);
     border-radius: 12px; transition: all 0.2s;
+    border: 1px solid transparent;
   }
+  .ach.unlocked { border-color: rgba(226,179,62,0.2); }
   .ach.locked { opacity: 0.25; filter: grayscale(1); }
-  .ach-icon { font-size: 30px; }
-  .ach-name { font-size: 11px; font-weight: 600; margin-top: 5px; }
+  .ach-icon { font-size: 28px; }
+  .ach-name { font-size: 10px; font-weight: 600; margin-top: 5px; line-height: 1.3; }
   .ach-desc { font-size: 9px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
 
   /* Achievement Popup */
@@ -343,6 +410,7 @@
     box-shadow: 0 8px 32px rgba(226,179,62,0.3), 0 0 60px rgba(226,179,62,0.1);
     animation: slideDown 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     cursor: pointer;
+    max-width: 90vw;
   }
   .ach-popup-icon { font-size: 38px; }
   .ach-popup-tag {
@@ -408,12 +476,13 @@
   .music-player {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 16px;
+    border-radius: 14px;
+    padding: 14px 16px;
     margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  }
+  .music-top {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 12px;
   }
   .music-btn {
     width: 40px; height: 40px;
@@ -424,30 +493,26 @@
     cursor: pointer;
     flex-shrink: 0;
     transition: transform 0.15s, box-shadow 0.15s;
-    position: relative;
   }
   .music-btn:hover { transform: scale(1.08); box-shadow: 0 3px 12px rgba(226,179,62,0.3); }
   .music-btn:active { transform: scale(0.95); }
   .music-btn svg { width: 18px; height: 18px; fill: #0d0d1a; }
   .music-info { flex: 1; min-width: 0; }
   .music-title {
-    font-size: 12px; font-weight: 600;
+    font-size: 13px; font-weight: 600;
     color: var(--text-primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .music-sub { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+  .music-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .music-visualizer {
     display: flex; align-items: flex-end;
-    gap: 2px; height: 20px; flex-shrink: 0;
+    gap: 2px; height: 20px;
   }
   .music-visualizer .vbar {
-    width: 3px;
-    background: var(--gold);
-    border-radius: 2px;
-    transition: height 0.15s;
-    opacity: 0.6;
+    width: 3px; background: var(--gold);
+    border-radius: 2px; opacity: 0.5;
+    height: 4px;
   }
   .music-visualizer.playing .vbar {
     animation: vbarBounce 0.8s ease-in-out infinite alternate;
@@ -459,27 +524,47 @@
   .music-visualizer.playing .vbar:nth-child(4) { animation-delay: 0.1s; }
   .music-visualizer.playing .vbar:nth-child(5) { animation-delay: 0.25s; }
   .music-vol {
-    width: 60px; height: 4px;
-    background: var(--bg-input);
-    border-radius: 2px;
-    cursor: pointer;
-    flex-shrink: 0;
-    -webkit-appearance: none;
-    appearance: none;
-    outline: none;
+    width: 55px; height: 4px;
+    background: var(--bg-input); border-radius: 2px;
+    cursor: pointer; -webkit-appearance: none; appearance: none; outline: none;
   }
   .music-vol::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 12px; height: 12px;
-    border-radius: 50%;
-    background: var(--gold);
-    cursor: pointer;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--gold); cursor: pointer;
   }
   .music-vol::-webkit-slider-runnable-track {
-    height: 4px;
-    border-radius: 2px;
+    height: 4px; border-radius: 2px;
     background: linear-gradient(to right, var(--gold-dim), var(--border));
   }
+  /* Track selector */
+  .track-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .track-btn {
+    padding: 8px 4px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .track-btn:hover { border-color: var(--gold); }
+  .track-btn.active {
+    border-color: var(--gold);
+    background: rgba(226,179,62,0.1);
+  }
+  .track-btn-icon { font-size: 18px; display: block; }
+  .track-btn-name {
+    font-size: 10px; font-weight: 600;
+    color: var(--text-secondary); margin-top: 3px;
+    display: block; line-height: 1.3;
+  }
+  .track-btn.active .track-btn-name { color: var(--gold); }
 
   @keyframes vbarBounce {
     0% { height: 4px; }
@@ -517,7 +602,6 @@
     <div class="subtitle">오늘의 퀘스트를 완수하라</div>
   </div>
 
-  <!-- Level Bar -->
   <!-- Daily Quote -->
   <div class="quote-banner">
     <div class="quote-text" id="quoteText"></div>
@@ -526,25 +610,56 @@
 
   <!-- Music Player -->
   <div class="music-player">
-    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
-      <svg id="playIcon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>
-      <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>
-    </button>
-    <div class="music-info">
-      <div class="music-title" id="musicTitle">Lo-fi Focus Beats</div>
-      <div class="music-sub">집중력 향상 배경음악</div>
+    <div class="music-top">
+      <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+        <svg id="playIcon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>
+      </button>
+      <div class="music-info">
+        <div class="music-title" id="musicTitle">Lo-fi Focus Beats</div>
+        <div class="music-sub" id="musicSub">집중력 향상 배경음악</div>
+      </div>
+      <div class="music-right">
+        <div class="music-visualizer" id="musicViz">
+          <div class="vbar"></div>
+          <div class="vbar"></div>
+          <div class="vbar"></div>
+          <div class="vbar"></div>
+          <div class="vbar"></div>
+        </div>
+        <input type="range" class="music-vol" id="musicVol" min="0" max="100" value="40" oninput="setVolume(this.value)">
+      </div>
     </div>
-    <div class="music-visualizer" id="musicViz">
-      <div class="vbar" style="height:6px"></div>
-      <div class="vbar" style="height:10px"></div>
-      <div class="vbar" style="height:4px"></div>
-      <div class="vbar" style="height:14px"></div>
-      <div class="vbar" style="height:8px"></div>
+    <!-- Track Selector -->
+    <div class="track-list">
+      <button class="track-btn active" data-track="0" onclick="selectTrack(0)">
+        <span class="track-btn-icon">🎵</span>
+        <span class="track-btn-name">Lo-fi</span>
+      </button>
+      <button class="track-btn" data-track="1" onclick="selectTrack(1)">
+        <span class="track-btn-icon">⚔️</span>
+        <span class="track-btn-name">Epic RPG</span>
+      </button>
+      <button class="track-btn" data-track="2" onclick="selectTrack(2)">
+        <span class="track-btn-icon">🎹</span>
+        <span class="track-btn-name">피아노</span>
+      </button>
+      <button class="track-btn" data-track="3" onclick="selectTrack(3)">
+        <span class="track-btn-icon">🌧️</span>
+        <span class="track-btn-name">빗소리</span>
+      </button>
+      <button class="track-btn" data-track="4" onclick="selectTrack(4)">
+        <span class="track-btn-icon">🔥</span>
+        <span class="track-btn-name">동기부여</span>
+      </button>
+      <button class="track-btn" data-track="5" onclick="selectTrack(5)">
+        <span class="track-btn-icon">🧘</span>
+        <span class="track-btn-name">명상 432Hz</span>
+      </button>
     </div>
-    <input type="range" class="music-vol" id="musicVol" min="0" max="100" value="40" oninput="setVolume(this.value)">
   </div>
 
-  <!-- Level Bar (original) -->
+  <!-- Level Bar -->
   <div class="level-bar">
     <div class="level-badge" id="levelNum">1</div>
     <div class="level-info">
@@ -588,6 +703,12 @@
         <div class="stat-val" id="dayRate">0%</div>
         <div class="stat-label">달성률</div>
       </div>
+    </div>
+
+    <!-- Repeat copy banner (shown when there are repeat tasks) -->
+    <div class="repeat-banner hidden" id="repeatBanner">
+      <div class="repeat-banner-text">🔁 <span id="repeatCount">0</span>개의 반복 퀘스트가 있습니다</div>
+      <button class="repeat-copy-btn" onclick="copyRepeatToTomorrow()">내일로 복사</button>
     </div>
 
     <!-- Add Todo -->
@@ -635,7 +756,7 @@
         </div>
         <div>
           <div class="stats-grid-label">칭호</div>
-          <div class="stats-grid-val" style="color:var(--gold);font-family:'Noto Sans KR',sans-serif;font-size:16px" id="statsTitle">견습생</div>
+          <div class="stats-grid-val" style="color:var(--gold);font-family:'Noto Sans KR',sans-serif;font-size:14px" id="statsTitle">견습생</div>
         </div>
         <div>
           <div class="stats-grid-label">완벽한 하루</div>
@@ -645,6 +766,14 @@
           <div class="stats-grid-label">어려움 완료</div>
           <div class="stats-grid-val" style="color:var(--red)" id="statsHard">0개</div>
         </div>
+        <div>
+          <div class="stats-grid-label">반복 퀘스트</div>
+          <div class="stats-grid-val" style="color:var(--purple)" id="statsRepeat">0개</div>
+        </div>
+        <div>
+          <div class="stats-grid-label">활동 일수</div>
+          <div class="stats-grid-val" id="statsActiveDays">0일</div>
+        </div>
       </div>
     </div>
     <button class="reset-btn" onclick="resetAll()">데이터 초기화</button>
@@ -652,7 +781,12 @@
 
   <!-- ACHIEVEMENTS TAB -->
   <div id="tab-achievements" class="hidden">
-    <div class="ach-counter" id="achCounter">0/12 달성</div>
+    <div class="ach-counter" id="achCounter">0/35 달성</div>
+    <div class="ach-filter" id="achFilter">
+      <button class="ach-filter-btn active" data-filter="all" onclick="filterAch('all')">전체</button>
+      <button class="ach-filter-btn" data-filter="unlocked" onclick="filterAch('unlocked')">달성</button>
+      <button class="ach-filter-btn" data-filter="locked" onclick="filterAch('locked')">미달성</button>
+    </div>
     <div class="ach-grid" id="achGrid"></div>
   </div>
 </div>
@@ -677,21 +811,214 @@ const DIFF = {
   hard:   { label:'어려움', points:50, color:'#f87171', icon:'★' },
 };
 
-const LEVEL_NAMES = ['견습생','초보 모험가','숙련된 전사','엘리트 기사','전설의 영웅','불멸의 챔피언','신화적 존재'];
+// ═══════════════════════════════════════════
+// Level Titles (5레벨 단위, 500레벨까지)
+// ═══════════════════════════════════════════
+const LEVEL_TITLES = [
+  // Lv 1-5
+  '견습 모험가', '초보 탐험가', '풋내기 전사', '신입 기사', '열혈 도전자',
+  // Lv 6-10
+  '숙련된 전사', '용감한 검사', '날쌘 궁수', '강인한 방패', '전술가',
+  // Lv 11-15
+  '불굴의 용사', '쾌걸 검객', '빛의 기사', '황금 방패', '영웅 지망생',
+  // Lv 16-20
+  '전장의 별', '붉은 매', '폭풍의 검', '그림자 사냥꾼', '선택받은 자',
+  // Lv 21-25
+  '고위 기사', '황야의 영웅', '은빛 검사', '전설의 시작', '별의 전사',
+  // Lv 26-30
+  '심연의 탐험가', '폭풍 기사', '빛의 수호자', '황금 독수리', '영웅의 계승자',
+  // Lv 31-35
+  '상위 영웅', '고대의 전사', '성스러운 기사', '정의의 검', '운명의 전사',
+  // Lv 36-40
+  '신성한 수호자', '하늘의 기사', '드래곤 슬레이어', '초월한 용사', '제국의 검',
+  // Lv 41-45
+  '빛의 화신', '신화의 시작', '영원한 기사', '전설의 검사', '별빛 전사',
+  // Lv 46-50
+  '반신반인', '시간의 전사', '대지의 수호자', '불멸의 기사', '전설의 챔피언',
+  // Lv 51-55
+  '아크 마스터', '검의 성인', '천상의 기사', '무한의 전사', '빛의 군주',
+  // Lv 56-60
+  '신성한 챔피언', '운명의 지배자', '우주의 전사', '절대 기사', '초월한 영웅',
+  // Lv 61-65
+  '별의 군주', '전설의 수호신', '영원한 용사', '하늘의 군주', '신화의 전사',
+  // Lv 66-70
+  '고대의 신', '불사의 영웅', '우주의 기사', '운명의 신', '빛의 신',
+  // Lv 71-75
+  '초월한 신', '대우주의 수호자', '시간의 지배자', '영원불멸의 전사', '별의 신',
+  // Lv 76-80
+  '신화의 군주', '우주의 수호신', '고대의 군주', '초월한 군주', '운명의 군주',
+  // Lv 81-85
+  '전설의 신', '불멸의 군주', '초월신', '대신', '만신',
+  // Lv 86-90
+  '절대신', '우주신', '시간신', '빛의 절대자', '별의 절대자',
+  // Lv 91-95
+  '창조자', '무한의 신', '영원의 창조자', '우주의 창조자', '존재의 근원',
+  // Lv 96-100
+  '전능자의 그림자', '우주의 의지', '별의 의지', '시간의 창조자', '신화적 존재',
+  // Lv 101+... extended titles
+  '초월한 창조자', '무한의 창조자', '존재를 넘어선 자', '시공의 지배자', '우주의 절대자',
+  // 106-110
+  '별의 창조자', '빛의 창조자', '영원의 지배자', '무한의 지배자', '절대의 창조자',
+  // 111-115
+  '신성한 창조자', '운명의 창조자', '대우주의 창조자', '시간의 절대자', '고대의 창조자',
+  // 116-120
+  '불멸의 창조자', '전능한 창조자', '창조신', '대창조신', '우주의 창조신',
+  // 121-125
+  '만물의 근원', '존재의 본질', '시공간의 지배자', '차원의 창조자', '우주의 근원',
+  // 126-130
+  '무한 차원의 지배자', '절대적 존재', '초월적 존재', '신성한 근원', '창조의 근원',
+  // 131-135
+  '우주의 설계자', '시간의 설계자', '별의 설계자', '빛의 설계자', '운명의 설계자',
+  // 136-140
+  '절대 설계자', '무한의 설계자', '초월한 설계자', '창조의 설계자', '존재의 설계자',
+  // 141-145
+  '대우주의 설계자', '고대의 설계자', '영원한 설계자', '불멸의 설계자', '신성한 설계자',
+  // 146-150
+  '초월 설계자', '우주 구조자', '시공 구조자', '대우주 구조자', '절대 구조자',
+  // 151-160
+  '무한 구조자', '존재 구조자', '창조 구조자', '빛의 구조자', '운명 구조자',
+  '별의 구조자', '시간 구조자', '영원 구조자', '불멸 구조자', '우주 조율자',
+  // 161-170
+  '시공 조율자', '절대 조율자', '무한 조율자', '창조 조율자', '존재 조율자',
+  '빛의 조율자', '별의 조율자', '운명 조율자', '시간 조율자', '영원 조율자',
+  // 171-180
+  '우주의 심판자', '시공의 심판자', '절대 심판자', '무한 심판자', '창조의 심판자',
+  '존재의 심판자', '빛의 심판자', '별의 심판자', '운명의 심판자', '시간의 심판자',
+  // 181-190
+  '우주의 관찰자', '시공의 관찰자', '절대 관찰자', '무한의 관찰자', '창조의 관찰자',
+  '존재의 관찰자', '빛의 관찰자', '별의 관찰자', '운명의 관찰자', '영원의 관찰자',
+  // 191-200
+  '1단계 초월체', '2단계 초월체', '3단계 초월체', '4단계 초월체', '5단계 초월체',
+  '6단계 초월체', '7단계 초월체', '8단계 초월체', '9단계 초월체', '완전한 초월체',
+  // 201-220
+  '우주의 의식', '무한의 의식', '절대 의식', '창조의 의식', '존재의 의식',
+  '빛의 의식', '별의 의식', '운명의 의식', '시간의 의식', '영원의 의식',
+  '우주의 정수', '무한의 정수', '절대 정수', '창조의 정수', '존재의 정수',
+  '빛의 정수', '별의 정수', '운명의 정수', '시간의 정수', '영원의 정수',
+  // 221-260
+  '코스모스의 씨앗', '코스모스의 새싹', '코스모스의 뿌리', '코스모스의 줄기', '코스모스의 가지',
+  '코스모스의 잎', '코스모스의 꽃', '코스모스의 열매', '코스모스의 정수', '코스모스의 핵심',
+  '오메가의 시작', '오메가의 각성', '오메가의 개화', '오메가의 완성', '오메가의 초월',
+  '알파의 시작', '알파의 각성', '알파의 개화', '알파의 완성', '알파의 초월',
+  '시그마의 시작', '시그마의 각성', '시그마의 개화', '시그마의 완성', '시그마의 초월',
+  '테타의 시작', '테타의 각성', '테타의 개화', '테타의 완성', '테타의 초월',
+  '람다의 시작', '람다의 각성', '람다의 개화', '람다의 완성', '람다의 초월',
+  '파이의 시작', '파이의 각성', '파이의 개화', '파이의 완성', '파이의 초월',
+  // 261-300
+  '1성 신화', '2성 신화', '3성 신화', '4성 신화', '5성 신화',
+  '6성 신화', '7성 신화', '8성 신화', '9성 신화', '10성 신화',
+  '1성 전설', '2성 전설', '3성 전설', '4성 전설', '5성 전설',
+  '6성 전설', '7성 전설', '8성 전설', '9성 전설', '10성 전설',
+  '1성 초월', '2성 초월', '3성 초월', '4성 초월', '5성 초월',
+  '6성 초월', '7성 초월', '8성 초월', '9성 초월', '10성 초월',
+  '1성 절대', '2성 절대', '3성 절대', '4성 절대', '5성 절대',
+  '6성 절대', '7성 절대', '8성 절대', '9성 절대', '10성 절대',
+  // 301-350
+  '1계 각성자', '2계 각성자', '3계 각성자', '4계 각성자', '5계 각성자',
+  '6계 각성자', '7계 각성자', '8계 각성자', '9계 각성자', '10계 각성자',
+  '1계 지배자', '2계 지배자', '3계 지배자', '4계 지배자', '5계 지배자',
+  '6계 지배자', '7계 지배자', '8계 지배자', '9계 지배자', '10계 지배자',
+  '1계 창조자', '2계 창조자', '3계 창조자', '4계 창조자', '5계 창조자',
+  '6계 창조자', '7계 창조자', '8계 창조자', '9계 창조자', '10계 창조자',
+  '1계 절대자', '2계 절대자', '3계 절대자', '4계 절대자', '5계 절대자',
+  '6계 절대자', '7계 절대자', '8계 절대자', '9계 절대자', '10계 절대자',
+  '1계 초월자', '2계 초월자', '3계 초월자', '4계 초월자', '5계 초월자',
+  '6계 초월자', '7계 초월자', '8계 초월자', '9계 초월자', '10계 초월자',
+  // 351-400
+  '∞계 탐험가', '∞계 전사', '∞계 기사', '∞계 영웅', '∞계 챔피언',
+  '∞계 수호자', '∞계 지배자', '∞계 각성자', '∞계 창조자', '∞계 절대자',
+  '∞계 초월자', '∞계 신화', '∞계 전설', '∞계 초월', '∞계 절대',
+  '∞계 신성자', '∞계 불멸자', '∞계 무한자', '∞계 영원자', '∞계 우주자',
+  '∞+1 존재', '∞+2 존재', '∞+3 존재', '∞+4 존재', '∞+5 존재',
+  '∞+6 존재', '∞+7 존재', '∞+8 존재', '∞+9 존재', '∞+10 존재',
+  '∞² 탐험가', '∞² 전사', '∞² 기사', '∞² 영웅', '∞² 챔피언',
+  '∞² 수호자', '∞² 지배자', '∞² 각성자', '∞² 창조자', '∞² 절대자',
+  '∞² 초월자', '∞² 신화', '∞² 전설', '∞² 초월', '∞² 절대',
+  '∞² 신성자', '∞² 불멸자', '∞² 무한자', '∞² 영원자', '∞² 우주자',
+  // 401-450
+  '존재를 초월한 수수께끼', '우주의 오류', '시스템의 균열', '현실의 버그', '차원의 역설',
+  '시공간의 모순', '무한의 패러독스', '창조의 역설', '절대의 오류', '별의 수수께끼',
+  '운명의 균열', '시간의 모순', '공간의 역설', '빛의 패러독스', '존재의 수수께끼',
+  '알 수 없는 존재', '분류 불가', '데이터 초과', '인식 불가', '측정 불가',
+  '기록 불가', '형용 불가', '표현 불가', '한계 초과', '상상 초월',
+  '신도 모르는 자', '운명도 모르는 자', '우주도 모르는 자', '창조주도 모르는 자', '기록에 없는 자',
+  '전설에도 없는 자', '신화에도 없는 자', '역사에도 없는 자', '시간에도 없는 자', '공간에도 없는 자',
+  '빛도 닿지 않는 곳의 존재', '시간 밖의 존재', '우주 밖의 존재', '창조 밖의 존재', '존재 밖의 존재',
+  '0과 1 사이의 존재', '정의되지 않은 존재', '방정식의 해', '우주 방정식의 상수', '모든 것의 근원',
+  // 451-499
+  'ERROR: 칭호 없음', '???: 알 수 없음', '[ REDACTED ]', 'NULL', 'UNDEFINED',
+  'NaN', 'OVERFLOW', '0xFFFFFFFF', '∅', '?',
+  '!', '...', '———', '≡', '⊗',
+  '⊕', '⊛', '※', '♾', '◈',
+  '(칭호 없음)', '(알 수 없음)', '(비공개)', '(분류 기밀)', '(존재 자체가 칭호)',
+  '이름도 없는 자', '칭호가 필요없는 자', '숫자를 넘어선 자', '레벨이 무의미한 자', '당신은 이미 충분해',
+  '묵묵히 해낸 사람', '진짜 챔피언', '일상의 영웅', '꾸준함 그 자체', '불굴의 인간',
+  '습관의 달인', '자기 자신의 주인', '내면의 기사', '삶의 퀘스트 클리어러', '오늘도 해낸 사람',
+  '하루하루의 정복자', '소소한 성취의 대가', '작은 것도 큰 힘', '포기를 모르는 사람', '당신이 바로 전설',
+  // 500
+  '⭐ LEVEL 500 ⭐ — 완전히 전설이 된 사람'
+];
 
+function getLevelName(lvl) {
+  const idx = lvl - 1; // 0-based
+  if (idx < LEVEL_TITLES.length) return LEVEL_TITLES[idx];
+  return '∞ 한계를 넘어선 존재';
+}
+
+// ═══════════════════════════════════════════
+// Achievements (35개)
+// ═══════════════════════════════════════════
 const ACHIEVEMENTS = [
-  { id:'first',   name:'첫 걸음',      desc:'첫 번째 할일 완료',   icon:'🌱', check: s => s.totalCompleted >= 1 },
-  { id:'ten',     name:'열정의 시작',   desc:'10개 할일 완료',      icon:'🔥', check: s => s.totalCompleted >= 10 },
-  { id:'fifty',   name:'꾸준한 실천가', desc:'50개 할일 완료',      icon:'💪', check: s => s.totalCompleted >= 50 },
-  { id:'hundred', name:'백전백승',      desc:'100개 할일 완료',     icon:'🏆', check: s => s.totalCompleted >= 100 },
-  { id:'pts100',  name:'100점 돌파',    desc:'누적 100점 달성',     icon:'⭐', check: s => s.totalPoints >= 100 },
-  { id:'pts500',  name:'500점 달성',    desc:'누적 500점 달성',     icon:'🌟', check: s => s.totalPoints >= 500 },
-  { id:'pts1000', name:'천점 마스터',   desc:'누적 1000점 달성',    icon:'👑', check: s => s.totalPoints >= 1000 },
-  { id:'streak3', name:'3일 연속',      desc:'3일 연속 달성',       icon:'🔗', check: s => s.maxStreak >= 3 },
-  { id:'streak7', name:'일주일 전사',   desc:'7일 연속 달성',       icon:'⚡', check: s => s.maxStreak >= 7 },
-  { id:'streak30',name:'한 달의 기적',  desc:'30일 연속 달성',      icon:'🌈', check: s => s.maxStreak >= 30 },
-  { id:'hard5',   name:'도전자',        desc:'어려움 5개 완료',     icon:'🎯', check: s => s.hardCompleted >= 5 },
-  { id:'perfect', name:'완벽한 하루',   desc:'하루 할일 전부 완료', icon:'✨', check: s => s.perfectDays >= 1 },
+  // 완료 수
+  { id:'first',    name:'첫 걸음',       desc:'할일 1개 완료',        icon:'🌱', check: s => s.totalCompleted >= 1 },
+  { id:'ten',      name:'열정의 시작',    desc:'할일 10개 완료',       icon:'🔥', check: s => s.totalCompleted >= 10 },
+  { id:'fifty',    name:'꾸준한 실천가',  desc:'할일 50개 완료',       icon:'💪', check: s => s.totalCompleted >= 50 },
+  { id:'hundred',  name:'백전백승',       desc:'할일 100개 완료',      icon:'🏆', check: s => s.totalCompleted >= 100 },
+  { id:'twofifty', name:'250의 전사',     desc:'할일 250개 완료',      icon:'⚔️', check: s => s.totalCompleted >= 250 },
+  { id:'fivehun',  name:'500 챔피언',     desc:'할일 500개 완료',      icon:'👑', check: s => s.totalCompleted >= 500 },
+  { id:'thousand', name:'천 개의 업적',   desc:'할일 1000개 완료',     icon:'💎', check: s => s.totalCompleted >= 1000 },
+
+  // 점수
+  { id:'pts100',   name:'100점 돌파',     desc:'누적 100점 달성',      icon:'⭐', check: s => s.totalPoints >= 100 },
+  { id:'pts500',   name:'500점 달성',     desc:'누적 500점 달성',      icon:'🌟', check: s => s.totalPoints >= 500 },
+  { id:'pts1000',  name:'천점 마스터',    desc:'누적 1000점 달성',     icon:'✨', check: s => s.totalPoints >= 1000 },
+  { id:'pts5000',  name:'5000점 전설',    desc:'누적 5000점 달성',     icon:'🌠', check: s => s.totalPoints >= 5000 },
+  { id:'pts10000', name:'만점 신화',      desc:'누적 10000점 달성',    icon:'🎆', check: s => s.totalPoints >= 10000 },
+
+  // 스트릭
+  { id:'streak3',  name:'3일 연속',       desc:'3일 연속 달성',        icon:'🔗', check: s => s.maxStreak >= 3 },
+  { id:'streak7',  name:'일주일 전사',    desc:'7일 연속 달성',        icon:'⚡', check: s => s.maxStreak >= 7 },
+  { id:'streak14', name:'2주의 기적',     desc:'14일 연속 달성',       icon:'🌊', check: s => s.maxStreak >= 14 },
+  { id:'streak30', name:'한 달의 기적',   desc:'30일 연속 달성',       icon:'🌈', check: s => s.maxStreak >= 30 },
+  { id:'streak60', name:'두 달의 전설',   desc:'60일 연속 달성',       icon:'🦋', check: s => s.maxStreak >= 60 },
+  { id:'streak100',name:'100일 챔피언',   desc:'100일 연속 달성',      icon:'🏅', check: s => s.maxStreak >= 100 },
+
+  // 어려움
+  { id:'hard5',    name:'도전자',         desc:'어려움 5개 완료',      icon:'🎯', check: s => s.hardCompleted >= 5 },
+  { id:'hard20',   name:'어려움 전문가',  desc:'어려움 20개 완료',     icon:'🗡️', check: s => s.hardCompleted >= 20 },
+  { id:'hard50',   name:'어려움 마스터',  desc:'어려움 50개 완료',     icon:'⚔️', check: s => s.hardCompleted >= 50 },
+  { id:'hard100',  name:'어려움 신화',    desc:'어려움 100개 완료',    icon:'🔱', check: s => s.hardCompleted >= 100 },
+
+  // 완벽한 하루
+  { id:'perfect1', name:'완벽한 하루',    desc:'하루 할일 전부 완료',  icon:'✨', check: s => s.perfectDays >= 1 },
+  { id:'perfect7', name:'완벽한 일주일',  desc:'완벽한 하루 7회',      icon:'🌙', check: s => s.perfectDays >= 7 },
+  { id:'perfect30',name:'완벽한 한달',    desc:'완벽한 하루 30회',     icon:'🌞', check: s => s.perfectDays >= 30 },
+
+  // 레벨
+  { id:'lv10',     name:'레벨 10 달성',   desc:'레벨 10 도달',         icon:'🥉', check: s => s.level >= 10 },
+  { id:'lv25',     name:'레벨 25 달성',   desc:'레벨 25 도달',         icon:'🥈', check: s => s.level >= 25 },
+  { id:'lv50',     name:'레벨 50 달성',   desc:'레벨 50 도달',         icon:'🥇', check: s => s.level >= 50 },
+  { id:'lv100',    name:'레벨 100 달성',  desc:'레벨 100 도달',        icon:'🏆', check: s => s.level >= 100 },
+
+  // 반복 퀘스트
+  { id:'repeat1',  name:'반복 퀘스트 시작', desc:'반복 퀘스트 1개 설정', icon:'🔁', check: s => s.totalRepeatSet >= 1 },
+  { id:'repeat10', name:'루틴 마스터',    desc:'반복 퀘스트 10회 복사', icon:'♾️', check: s => s.totalRepeatCopied >= 10 },
+  { id:'repeat50', name:'습관의 달인',    desc:'반복 퀘스트 50회 복사', icon:'🌀', check: s => s.totalRepeatCopied >= 50 },
+
+  // 특수
+  { id:'early',    name:'새벽 전사',      desc:'자정~오전6시 할일 완료', icon:'🌙', check: s => s.earlyBird >= 1 },
+  { id:'active30', name:'30일 활동',      desc:'30일 이상 앱 활동',    icon:'📅', check: s => s.activeDays >= 30 },
+  { id:'allachieve',name:'업적 수집가',   desc:'업적 20개 이상 달성',  icon:'🎖️', check: s => s.unlocked.length >= 20 },
 ];
 
 // ═══════════════════════════════════════════
@@ -700,23 +1027,36 @@ const ACHIEVEMENTS = [
 let state = loadState();
 let selectedDate = getToday();
 let currentDifficulty = 'easy';
+let achFilter = 'all';
 
 function defaultState() {
   return {
-    todos: {},        // { '2026-03-11': [ {id, text, difficulty, completed} ] }
-    points: {},       // { '2026-03-11': 60 }
+    todos: {},
+    points: {},
     streak: { current: 0, max: 0, lastDate: null },
-    unlocked: [],     // achievement ids
+    unlocked: [],
     totalCompleted: 0,
     hardCompleted: 0,
     perfectDays: 0,
+    totalRepeatSet: 0,
+    totalRepeatCopied: 0,
+    earlyBird: 0,
+    activeDates: [],
   };
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem('dailyquest');
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const s = JSON.parse(raw);
+      // Migrate: add new fields if missing
+      if (!s.totalRepeatSet) s.totalRepeatSet = 0;
+      if (!s.totalRepeatCopied) s.totalRepeatCopied = 0;
+      if (!s.earlyBird) s.earlyBird = 0;
+      if (!s.activeDates) s.activeDates = [];
+      return s;
+    }
   } catch(e) {}
   return defaultState();
 }
@@ -733,6 +1073,12 @@ function getToday() {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
+function getTomorrow() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
 function getTotalPoints() {
   return Object.values(state.points).reduce((a,b) => a+b, 0);
 }
@@ -741,8 +1087,12 @@ function getLevel(pts) {
   return Math.floor(pts / 200) + 1;
 }
 
-function getLevelName(lvl) {
-  return LEVEL_NAMES[Math.min(lvl - 1, LEVEL_NAMES.length - 1)];
+function trackActiveDate() {
+  const today = getToday();
+  if (!state.activeDates) state.activeDates = [];
+  if (!state.activeDates.includes(today)) {
+    state.activeDates.push(today);
+  }
 }
 
 // ═══════════════════════════════════════════
@@ -789,12 +1139,77 @@ function addTodo() {
     text,
     difficulty: currentDifficulty,
     completed: false,
+    repeat: false,
   });
 
+  trackActiveDate();
   input.value = '';
   input.focus();
   saveState();
   renderQuest();
+}
+
+// ═══════════════════════════════════════════
+// Toggle Repeat
+// ═══════════════════════════════════════════
+function toggleRepeat(id) {
+  const todos = state.todos[selectedDate] || [];
+  const todo = todos.find(t => t.id === id);
+  if (!todo) return;
+
+  todo.repeat = !todo.repeat;
+  if (todo.repeat) {
+    state.totalRepeatSet++;
+  }
+  saveState();
+  renderQuest();
+  checkAchievements();
+}
+
+// ═══════════════════════════════════════════
+// Copy Repeat Tasks to Tomorrow
+// ═══════════════════════════════════════════
+function copyRepeatToTomorrow() {
+  const todos = state.todos[selectedDate] || [];
+  const repeatTodos = todos.filter(t => t.repeat);
+
+  if (repeatTodos.length === 0) return;
+
+  const tomorrow = getTomorrow();
+  if (!state.todos[tomorrow]) state.todos[tomorrow] = [];
+
+  let copied = 0;
+  repeatTodos.forEach(t => {
+    // Avoid duplicate copies
+    const exists = state.todos[tomorrow].some(e => e.text === t.text && e.difficulty === t.difficulty);
+    if (!exists) {
+      state.todos[tomorrow].push({
+        id: Date.now().toString() + Math.random(),
+        text: t.text,
+        difficulty: t.difficulty,
+        completed: false,
+        repeat: true,
+      });
+      copied++;
+    }
+  });
+
+  state.totalRepeatCopied += copied;
+  saveState();
+  checkAchievements();
+
+  // Show feedback
+  const btn = document.querySelector('.repeat-copy-btn');
+  if (btn) {
+    btn.textContent = `✓ ${copied}개 복사됨!`;
+    btn.style.color = '#4ade80';
+    btn.style.borderColor = '#4ade80';
+    setTimeout(() => {
+      btn.textContent = '내일로 복사';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }, 2000);
+  }
 }
 
 // ═══════════════════════════════════════════
@@ -808,6 +1223,12 @@ function toggleTodo(id) {
   const wasCompleted = todo.completed;
   todo.completed = !todo.completed;
 
+  // Early bird check
+  const hour = new Date().getHours();
+  if (!wasCompleted && hour < 6) {
+    state.earlyBird = (state.earlyBird || 0) + 1;
+  }
+
   // Points
   const pts = DIFF[todo.difficulty].points;
   if (!state.points[selectedDate]) state.points[selectedDate] = 0;
@@ -818,22 +1239,11 @@ function toggleTodo(id) {
   state.totalCompleted += wasCompleted ? -1 : 1;
   if (todo.difficulty === 'hard') state.hardCompleted += wasCompleted ? -1 : 1;
 
-  // Perfect day check
+  // Perfect day
   const allDone = todos.length > 0 && todos.every(t => t.completed);
-  const wasPerfectBefore = wasCompleted
-    ? (todos.length > 0 && todos.filter(t => t.id !== id).every(t => t.completed) && true)
-    : false;
-
   if (allDone && !wasCompleted) {
-    // Just became perfect
     state.perfectDays++;
   } else if (!allDone && wasCompleted) {
-    // Check if it was perfect before unchecking
-    const othersStillDone = todos.filter(t => t.id !== id).every(t => t.completed);
-    if (othersStillDone && todos.length > 1) {
-      // Was perfect, now not
-    }
-    // Simple approach: recount
     recountPerfectDays();
   }
 
@@ -842,6 +1252,7 @@ function toggleTodo(id) {
     updateStreak();
   }
 
+  trackActiveDate();
   saveState();
   checkAchievements();
   renderQuest();
@@ -859,7 +1270,7 @@ function recountPerfectDays() {
 
 function updateStreak() {
   const today = getToday();
-  if (state.streak.lastDate === today) return; // Already updated today
+  if (state.streak.lastDate === today) return;
 
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
@@ -867,8 +1278,6 @@ function updateStreak() {
 
   if (state.streak.lastDate === yStr) {
     state.streak.current++;
-  } else if (!state.streak.lastDate) {
-    state.streak.current = 1;
   } else {
     state.streak.current = 1;
   }
@@ -903,12 +1312,19 @@ function deleteTodo(id) {
 // ═══════════════════════════════════════════
 function checkAchievements() {
   const tp = getTotalPoints();
+  const lvl = getLevel(tp);
   const stats = {
     totalCompleted: state.totalCompleted,
     totalPoints: tp,
     maxStreak: state.streak.max,
     hardCompleted: state.hardCompleted,
     perfectDays: state.perfectDays,
+    level: lvl,
+    totalRepeatSet: state.totalRepeatSet || 0,
+    totalRepeatCopied: state.totalRepeatCopied || 0,
+    earlyBird: state.earlyBird || 0,
+    activeDays: (state.activeDates || []).length,
+    unlocked: state.unlocked,
   };
 
   let newlyUnlocked = null;
@@ -923,6 +1339,14 @@ function checkAchievements() {
     showAchPopup(newlyUnlocked);
     saveState();
   }
+}
+
+function filterAch(filter) {
+  achFilter = filter;
+  document.querySelectorAll('.ach-filter-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.filter === filter)
+  );
+  renderAchievements();
 }
 
 function showAchPopup(ach) {
@@ -948,6 +1372,7 @@ function renderQuest() {
   const completed = todos.filter(t => t.completed).length;
   const total = todos.length;
   const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+  const repeatTodos = todos.filter(t => t.repeat);
 
   // Date display
   const dateEl = document.getElementById('dateDisplay');
@@ -959,6 +1384,15 @@ function renderQuest() {
   document.getElementById('dayRate').textContent = `${rate}%`;
   document.getElementById('dayRate').style.color = rate === 100 && total > 0 ? '#4ade80' : 'inherit';
 
+  // Repeat banner
+  const banner = document.getElementById('repeatBanner');
+  if (repeatTodos.length > 0) {
+    banner.classList.remove('hidden');
+    document.getElementById('repeatCount').textContent = repeatTodos.length;
+  } else {
+    banner.classList.add('hidden');
+  }
+
   // Todo list
   const listEl = document.getElementById('todoList');
   if (todos.length === 0) {
@@ -969,7 +1403,7 @@ function renderQuest() {
   listEl.innerHTML = todos.map(t => {
     const d = DIFF[t.difficulty];
     return `
-      <div class="todo-item ${t.completed ? 'completed' : ''}">
+      <div class="todo-item ${t.completed ? 'completed' : ''} ${t.repeat ? 'repeat-item' : ''}">
         <div class="check ${t.completed ? 'checked' : ''}"
              style="${!t.completed ? 'border-color:' + d.color : ''}"
              onclick="toggleTodo('${t.id}')">
@@ -977,7 +1411,12 @@ function renderQuest() {
         </div>
         <div class="todo-text ${t.completed ? 'done' : ''}">${escapeHtml(t.text)}</div>
         <div class="todo-pts" style="color:${d.color}">${d.icon}${d.points}</div>
-        <button class="del-btn" onclick="deleteTodo('${t.id}')">×</button>
+        <div class="todo-actions">
+          <button class="repeat-btn ${t.repeat ? 'active-repeat' : ''}"
+                  onclick="toggleRepeat('${t.id}')"
+                  title="${t.repeat ? '반복 해제' : '반복 설정'}">🔁</button>
+          <button class="del-btn" onclick="deleteTodo('${t.id}')">×</button>
+        </div>
       </div>`;
   }).join('');
 }
@@ -1018,6 +1457,8 @@ function renderStats() {
   document.getElementById('statsTitle').textContent = getLevelName(lvl);
   document.getElementById('statsPerfect').textContent = `${state.perfectDays}일`;
   document.getElementById('statsHard').textContent = `${state.hardCompleted}개`;
+  document.getElementById('statsRepeat').textContent = `${state.totalRepeatSet || 0}개`;
+  document.getElementById('statsActiveDays').textContent = `${(state.activeDates || []).length}일`;
 
   // Chart: last 7 days
   const days = [];
@@ -1051,10 +1492,16 @@ function renderStats() {
 function renderAchievements() {
   document.getElementById('achCounter').textContent = `${state.unlocked.length}/${ACHIEVEMENTS.length} 달성`;
 
-  document.getElementById('achGrid').innerHTML = ACHIEVEMENTS.map(a => {
+  const filtered = ACHIEVEMENTS.filter(a => {
+    if (achFilter === 'unlocked') return state.unlocked.includes(a.id);
+    if (achFilter === 'locked') return !state.unlocked.includes(a.id);
+    return true;
+  });
+
+  document.getElementById('achGrid').innerHTML = filtered.map(a => {
     const unlocked = state.unlocked.includes(a.id);
     return `
-      <div class="ach ${unlocked ? '' : 'locked'}">
+      <div class="ach ${unlocked ? 'unlocked' : 'locked'}">
         <div class="ach-icon">${a.icon}</div>
         <div class="ach-name">${unlocked ? a.name : '???'}</div>
         <div class="ach-desc">${a.desc}</div>
@@ -1115,7 +1562,6 @@ const QUOTES = [
 ];
 
 function getDailyQuote() {
-  // Use date as seed so same quote shows all day
   const today = getToday();
   const seed = today.split('-').join('');
   let hash = 0;
@@ -1134,110 +1580,378 @@ function renderQuote() {
 }
 
 // ═══════════════════════════════════════════
-// Music Player (Web Audio API - Generated Lo-fi)
+// Music Player — 6 Tracks (Web Audio API)
 // ═══════════════════════════════════════════
 let audioCtx = null;
 let musicPlaying = false;
-let musicNodes = {};
 let musicVolume = 0.4;
+let currentTrack = 0;
+let scheduledNodes = []; // all active audio nodes
+let loopTimeout = null;
 
+const TRACKS = [
+  { name: 'Lo-fi Focus Beats', sub: '집중력 향상 Lo-fi', color: '#e2b33e' },
+  { name: 'Epic Quest OST',    sub: '웅장한 RPG 전투음악', color: '#f87171' },
+  { name: 'Gentle Piano',      sub: '잔잔한 피아노 선율', color: '#67e8f9' },
+  { name: 'Rain & Nature',     sub: '빗소리 자연 ASMR',   color: '#4ade80' },
+  { name: 'Power Beat',        sub: '신나는 동기부여 비트', color: '#ff6b35' },
+  { name: 'Meditation 432Hz',  sub: '명상 힐링 사운드',   color: '#c084fc' },
+];
+
+// ── Audio context init ──────────────────────
 function initAudio() {
   if (audioCtx) return;
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-  // Master gain
-  const master = audioCtx.createGain();
-  master.gain.value = musicVolume;
-  master.connect(audioCtx.destination);
-
-  // Low-pass filter for lo-fi feel
-  const lofi = audioCtx.createBiquadFilter();
-  lofi.type = 'lowpass';
-  lofi.frequency.value = 800;
-  lofi.Q.value = 1;
-  lofi.connect(master);
-
-  musicNodes = { master, lofi, oscs: [] };
 }
 
-function createLofiChord(notes, startTime, duration) {
-  const { lofi } = musicNodes;
-  notes.forEach(freq => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0, startTime);
-    gain.gain.linearRampToValueAtTime(0.08, startTime + 0.3);
-    gain.gain.setValueAtTime(0.08, startTime + duration - 0.4);
-    gain.gain.linearRampToValueAtTime(0, startTime + duration);
-    osc.connect(gain);
-    gain.connect(lofi);
-    osc.start(startTime);
-    osc.stop(startTime + duration);
-    musicNodes.oscs.push(osc);
-  });
-}
-
-function scheduleLoop() {
-  if (!musicPlaying || !audioCtx) return;
-
-  // Lo-fi chord progression: Cmaj7 → Am7 → Fmaj7 → G7
-  const chords = [
-    [261.63, 329.63, 392.00, 493.88],  // Cmaj7
-    [220.00, 261.63, 329.63, 392.00],  // Am7
-    [174.61, 220.00, 261.63, 329.63],  // Fmaj7
-    [196.00, 246.94, 293.66, 349.23],  // G7
-  ];
-
-  const now = audioCtx.currentTime;
-  const beatLen = 2.5; // seconds per chord
-
-  chords.forEach((chord, i) => {
-    createLofiChord(chord, now + i * beatLen, beatLen);
-  });
-
-  // Add subtle noise texture
-  const bufferSize = audioCtx.sampleRate * chords.length * beatLen;
-  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-  const output = noiseBuffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) {
-    output[i] = (Math.random() * 2 - 1) * 0.01;
+function getMaster() {
+  if (!audioCtx._master) {
+    const g = audioCtx.createGain();
+    g.gain.value = musicVolume;
+    g.connect(audioCtx.destination);
+    audioCtx._master = g;
   }
-  const noise = audioCtx.createBufferSource();
-  noise.buffer = noiseBuffer;
-  const noiseGain = audioCtx.createGain();
-  noiseGain.gain.value = 0.3;
-  noise.connect(noiseGain);
-  noiseGain.connect(musicNodes.lofi);
-  noise.start(now);
-  noise.stop(now + chords.length * beatLen);
+  return audioCtx._master;
+}
 
-  // Schedule next loop
-  musicNodes._timeout = setTimeout(scheduleLoop, chords.length * beatLen * 1000 - 200);
+// ── Node helpers ────────────────────────────
+function makeOsc(freq, type, startT, stopT, peakGain, attackT, releaseT, dest) {
+  const osc = audioCtx.createOscillator();
+  const g   = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0, startT);
+  g.gain.linearRampToValueAtTime(peakGain, startT + attackT);
+  g.gain.setValueAtTime(peakGain, stopT - releaseT);
+  g.gain.linearRampToValueAtTime(0, stopT);
+  osc.connect(g); g.connect(dest);
+  osc.start(startT); osc.stop(stopT);
+  scheduledNodes.push(osc);
+}
+
+function makeNoise(duration, startT, gain, dest, color = 'white') {
+  const sr = audioCtx.sampleRate;
+  const len = Math.ceil(sr * duration);
+  const buf = audioCtx.createBuffer(1, len, sr);
+  const d   = buf.getChannelData(0);
+  if (color === 'brown') {
+    let last = 0;
+    for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random()*2-1)) / 1.02; d[i] = last * 3.5; }
+  } else if (color === 'pink') {
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for (let i = 0; i < len; i++) {
+      const wh = Math.random()*2-1;
+      b0=0.99886*b0+wh*0.0555179; b1=0.99332*b1+wh*0.0750759;
+      b2=0.96900*b2+wh*0.1538520; b3=0.86650*b3+wh*0.3104856;
+      b4=0.55000*b4+wh*0.5329522; b5=-0.7616*b5-wh*0.0168980;
+      d[i]=(b0+b1+b2+b3+b4+b5+b6+wh*0.5362)/7; b6=wh*0.115926;
+    }
+  } else {
+    for (let i = 0; i < len; i++) d[i] = Math.random()*2-1;
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const g = audioCtx.createGain();
+  g.gain.value = gain;
+  src.connect(g); g.connect(dest);
+  src.start(startT); src.stop(startT + duration);
+  scheduledNodes.push(src);
+}
+
+// ── Filters ─────────────────────────────────
+function makeLPF(freq, dest) {
+  const f = audioCtx.createBiquadFilter();
+  f.type = 'lowpass'; f.frequency.value = freq;
+  f.connect(dest); return f;
+}
+function makeHPF(freq, dest) {
+  const f = audioCtx.createBiquadFilter();
+  f.type = 'highpass'; f.frequency.value = freq;
+  f.connect(dest); return f;
+}
+
+// ── Stop all ────────────────────────────────
+function stopAll(fadeTime = 0.3) {
+  clearTimeout(loopTimeout);
+  if (!audioCtx) return;
+  const master = getMaster();
+  master.gain.cancelScheduledValues(audioCtx.currentTime);
+  master.gain.setValueAtTime(master.gain.value, audioCtx.currentTime);
+  master.gain.linearRampToValueAtTime(0, audioCtx.currentTime + fadeTime);
+  setTimeout(() => {
+    scheduledNodes.forEach(n => { try { n.stop(); } catch(e){} });
+    scheduledNodes = [];
+    master.gain.value = musicVolume;
+  }, (fadeTime + 0.1) * 1000);
+}
+
+// ═══════════════════════════════════════════
+// TRACK 0: Lo-fi Hip-hop
+// ═══════════════════════════════════════════
+function loopLofi() {
+  if (!musicPlaying || currentTrack !== 0) return;
+  const master = getMaster();
+  const lpf = makeLPF(900, master);
+  const now = audioCtx.currentTime;
+  const BL = 2.4; // beat length
+  const chords = [
+    [261.63, 329.63, 392.00, 493.88],
+    [220.00, 261.63, 329.63, 392.00],
+    [174.61, 220.00, 261.63, 329.63],
+    [196.00, 246.94, 293.66, 349.23],
+  ];
+  chords.forEach((ch, ci) => {
+    const t = now + ci * BL;
+    ch.forEach(f => makeOsc(f, 'sine', t, t+BL, 0.07, 0.3, 0.5, lpf));
+    // bass
+    makeOsc(ch[0]/2, 'triangle', t, t+BL*0.5, 0.12, 0.05, 0.2, lpf);
+  });
+  // vinyl crackle
+  makeNoise(chords.length * BL, now, 0.008, lpf, 'pink');
+  const loopLen = chords.length * BL;
+  loopTimeout = setTimeout(loopLofi, (loopLen - 0.2) * 1000);
+}
+
+// ═══════════════════════════════════════════
+// TRACK 1: Epic RPG
+// ═══════════════════════════════════════════
+function loopEpic() {
+  if (!musicPlaying || currentTrack !== 1) return;
+  const master = getMaster();
+  const now = audioCtx.currentTime;
+  const BL = 0.5;
+  // Dramatic chord progression: Am - F - C - G
+  const chords = [
+    [220.00, 261.63, 329.63, 440.00],  // Am
+    [174.61, 220.00, 261.63, 349.23],  // F
+    [261.63, 329.63, 392.00, 523.25],  // C
+    [196.00, 246.94, 293.66, 392.00],  // G
+  ];
+  const totalBeats = 16;
+  const beatPattern = [0,0,1,1,2,2,3,3,0,0,1,1,2,2,3,3];
+  beatPattern.forEach((ci, bi) => {
+    const t = now + bi * BL;
+    const ch = chords[ci];
+    ch.forEach(f => makeOsc(f, 'sawtooth', t, t+BL+0.1, 0.04, 0.02, 0.1, master));
+    // big bass drum hit
+    if (bi % 4 === 0) {
+      const kick = audioCtx.createOscillator();
+      const kg = audioCtx.createGain();
+      kick.frequency.setValueAtTime(180, t);
+      kick.frequency.exponentialRampToValueAtTime(40, t + 0.3);
+      kg.gain.setValueAtTime(0.5, t);
+      kg.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+      kick.connect(kg); kg.connect(master);
+      kick.start(t); kick.stop(t + 0.5);
+      scheduledNodes.push(kick);
+    }
+    // snare
+    if (bi % 4 === 2) makeNoise(0.15, t, 0.12, master, 'white');
+  });
+  loopTimeout = setTimeout(loopEpic, (totalBeats * BL - 0.2) * 1000);
+}
+
+// ═══════════════════════════════════════════
+// TRACK 2: Gentle Piano
+// ═══════════════════════════════════════════
+function loopPiano() {
+  if (!musicPlaying || currentTrack !== 2) return;
+  const master = getMaster();
+  const now = audioCtx.currentTime;
+  // Piano-like: sine + harmonic
+  function playNote(freq, t, dur, vol) {
+    makeOsc(freq,   'sine',     t, t+dur, vol,      0.01, dur*0.5, master);
+    makeOsc(freq*2, 'sine',     t, t+dur*0.6, vol*0.2, 0.01, dur*0.3, master);
+    makeOsc(freq*3, 'sine',     t, t+dur*0.4, vol*0.08, 0.01, dur*0.2, master);
+  }
+  // Peaceful melody: C major pentatonic
+  const melody = [
+    {f:261.63,d:0.6},{f:293.66,d:0.4},{f:329.63,d:0.8},{f:392.00,d:0.4},
+    {f:349.23,d:0.6},{f:329.63,d:0.4},{f:293.66,d:0.8},{f:261.63,d:0.5},
+    {f:220.00,d:0.6},{f:246.94,d:0.4},{f:261.63,d:1.2},
+  ];
+  let t = now;
+  melody.forEach(n => { playNote(n.f, t, n.d + 0.3, 0.12); t += n.d; });
+  // Soft chord pads underneath
+  [[261.63,329.63,392.00],[220.00,261.63,329.63]].forEach((ch, ci) => {
+    ch.forEach(f => makeOsc(f, 'sine', now+ci*5, now+ci*5+4.5, 0.03, 0.5, 0.8, master));
+  });
+  loopTimeout = setTimeout(loopPiano, (t - now) * 1000);
+}
+
+// ═══════════════════════════════════════════
+// TRACK 3: Rain & Nature
+// ═══════════════════════════════════════════
+function loopRain() {
+  if (!musicPlaying || currentTrack !== 3) return;
+  const master = getMaster();
+  const now = audioCtx.currentTime;
+  const dur = 6;
+  // Heavy rain: filtered brown noise
+  const lpf1 = makeLPF(1200, master);
+  const hpf1 = makeHPF(200, lpf1);
+  makeNoise(dur, now, 0.35, hpf1, 'pink');   // rain body
+  makeNoise(dur, now, 0.08, master, 'white'); // light high splatter
+
+  // Occasional thunder rumble
+  if (Math.random() > 0.6) {
+    const tDelay = Math.random() * 3;
+    const rumble = audioCtx.createOscillator();
+    const rg = audioCtx.createGain();
+    rumble.type = 'sine';
+    rumble.frequency.setValueAtTime(60, now+tDelay);
+    rumble.frequency.linearRampToValueAtTime(30, now+tDelay+1.5);
+    rg.gain.setValueAtTime(0, now+tDelay);
+    rg.gain.linearRampToValueAtTime(0.15, now+tDelay+0.3);
+    rg.gain.linearRampToValueAtTime(0, now+tDelay+1.8);
+    rumble.connect(rg); rg.connect(master);
+    rumble.start(now+tDelay); rumble.stop(now+tDelay+2);
+    scheduledNodes.push(rumble);
+  }
+  // Drip sounds
+  [0.8, 2.1, 3.5, 4.9].forEach(dt => {
+    if (Math.random() > 0.3) {
+      makeOsc(880 + Math.random()*200, 'sine', now+dt, now+dt+0.12, 0.04, 0.005, 0.1, master);
+    }
+  });
+  loopTimeout = setTimeout(loopRain, (dur - 0.2) * 1000);
+}
+
+// ═══════════════════════════════════════════
+// TRACK 4: Power Beat (동기부여)
+// ═══════════════════════════════════════════
+function loopPower() {
+  if (!musicPlaying || currentTrack !== 4) return;
+  const master = getMaster();
+  const now = audioCtx.currentTime;
+  const BL = 0.4; // 150 bpm
+  const bars = 8;
+  const total = bars * 4;
+  for (let b = 0; b < total; b++) {
+    const t = now + b * BL;
+    // Kick
+    if (b % 4 === 0 || b % 4 === 2) {
+      const k = audioCtx.createOscillator();
+      const kg = audioCtx.createGain();
+      k.frequency.setValueAtTime(150, t);
+      k.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+      kg.gain.setValueAtTime(0.6, t);
+      kg.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      k.connect(kg); kg.connect(master);
+      k.start(t); k.stop(t + 0.35);
+      scheduledNodes.push(k);
+    }
+    // Snare
+    if (b % 4 === 1 || b % 4 === 3) makeNoise(0.12, t, 0.18, master, 'white');
+    // Hi-hat
+    const hh = audioCtx.createBiquadFilter();
+    hh.type = 'highpass'; hh.frequency.value = 8000;
+    hh.connect(master);
+    makeNoise(0.04, t, 0.06, hh, 'white');
+    if (b % 2 === 1) makeNoise(0.03, t + BL*0.5, 0.04, hh, 'white');
+  }
+  // Synth stabs: energetic Dm pentatonic
+  const stabs = [293.66, 349.23, 293.66, 392.00, 440.00, 349.23, 392.00, 293.66];
+  stabs.forEach((f, i) => {
+    if (i < 8) {
+      const t = now + i * BL * 2;
+      makeOsc(f, 'sawtooth', t, t + BL*1.5, 0.06, 0.01, 0.1, master);
+      makeOsc(f * 2, 'square', t, t + BL, 0.02, 0.01, 0.08, master);
+    }
+  });
+  loopTimeout = setTimeout(loopPower, (total * BL - 0.2) * 1000);
+}
+
+// ═══════════════════════════════════════════
+// TRACK 5: Meditation 432Hz
+// ═══════════════════════════════════════════
+function loopMeditation() {
+  if (!musicPlaying || currentTrack !== 5) return;
+  const master = getMaster();
+  const now = audioCtx.currentTime;
+  const dur = 8;
+  // 432Hz base drone (healing frequency)
+  makeOsc(432,   'sine', now, now+dur, 0.12, 1.0, 1.5, master);
+  makeOsc(432*2, 'sine', now, now+dur, 0.04, 1.5, 1.5, master);
+  makeOsc(432/2, 'sine', now, now+dur, 0.06, 1.5, 1.5, master);
+  // 5th harmony: 432 * 3/2 = 648Hz
+  makeOsc(648,   'sine', now, now+dur, 0.05, 2.0, 2.0, master);
+  // 528Hz (solfeggio "love" frequency) - subtle layer
+  makeOsc(528,   'sine', now, now+dur, 0.03, 2.0, 2.0, master);
+  // Singing bowl-like: slow vibrato
+  const bowl = audioCtx.createOscillator();
+  const bowlVib = audioCtx.createOscillator();
+  const bowlVibGain = audioCtx.createGain();
+  const bowlGain = audioCtx.createGain();
+  bowl.type = 'sine'; bowl.frequency.value = 396; // another solfeggio
+  bowlVib.type = 'sine'; bowlVib.frequency.value = 0.3;
+  bowlVibGain.gain.value = 4;
+  bowlVib.connect(bowlVibGain);
+  bowlVibGain.connect(bowl.frequency);
+  bowlGain.gain.setValueAtTime(0, now);
+  bowlGain.gain.linearRampToValueAtTime(0.07, now + 2);
+  bowlGain.gain.setValueAtTime(0.07, now + dur - 2);
+  bowlGain.gain.linearRampToValueAtTime(0, now + dur);
+  bowl.connect(bowlGain); bowlGain.connect(master);
+  bowl.start(now); bowl.stop(now + dur);
+  bowlVib.start(now); bowlVib.stop(now + dur);
+  scheduledNodes.push(bowl, bowlVib);
+  // Soft ambient noise (air)
+  const lpf = makeLPF(400, master);
+  makeNoise(dur, now, 0.02, lpf, 'brown');
+  loopTimeout = setTimeout(loopMeditation, (dur - 0.5) * 1000);
+}
+
+// ═══════════════════════════════════════════
+// Player controls
+// ═══════════════════════════════════════════
+const LOOPERS = [loopLofi, loopEpic, loopPiano, loopRain, loopPower, loopMeditation];
+
+function selectTrack(idx) {
+  const wasPlaying = musicPlaying;
+  if (musicPlaying) { stopAllNow(); }
+  currentTrack = idx;
+  // Update UI
+  document.querySelectorAll('.track-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.getElementById('musicTitle').textContent = TRACKS[idx].name;
+  document.getElementById('musicSub').textContent = TRACKS[idx].sub;
+  // Update visualizer color
+  document.querySelectorAll('.music-visualizer .vbar').forEach(v => {
+    v.style.background = TRACKS[idx].color;
+  });
+  if (wasPlaying) { setTimeout(() => startMusic(), 350); }
+}
+
+function stopAllNow() {
+  musicPlaying = false;
+  clearTimeout(loopTimeout);
+  if (!audioCtx) return;
+  const master = getMaster();
+  master.gain.cancelScheduledValues(audioCtx.currentTime);
+  master.gain.setValueAtTime(master.gain.value, audioCtx.currentTime);
+  master.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.25);
+  setTimeout(() => {
+    scheduledNodes.forEach(n => { try { n.stop(); } catch(e){} });
+    scheduledNodes = [];
+    master.gain.value = musicVolume;
+  }, 350);
+}
+
+function startMusic() {
+  musicPlaying = true;
+  LOOPERS[currentTrack]();
+  document.getElementById('playIcon').style.display = 'none';
+  document.getElementById('pauseIcon').style.display = 'block';
+  document.getElementById('musicViz').classList.add('playing');
 }
 
 function toggleMusic() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
   if (!musicPlaying) {
-    initAudio();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    musicPlaying = true;
-    scheduleLoop();
-    document.getElementById('playIcon').style.display = 'none';
-    document.getElementById('pauseIcon').style.display = 'block';
-    document.getElementById('musicViz').classList.add('playing');
+    startMusic();
   } else {
-    musicPlaying = false;
-    clearTimeout(musicNodes._timeout);
-    // Stop all oscillators gracefully
-    if (audioCtx) {
-      musicNodes.master.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
-      setTimeout(() => {
-        musicNodes.oscs.forEach(o => { try { o.stop(); } catch(e){} });
-        musicNodes.oscs = [];
-        musicNodes.master.gain.value = musicVolume;
-      }, 400);
-    }
+    stopAllNow();
     document.getElementById('playIcon').style.display = 'block';
     document.getElementById('pauseIcon').style.display = 'none';
     document.getElementById('musicViz').classList.remove('playing');
@@ -1246,10 +1960,13 @@ function toggleMusic() {
 
 function setVolume(val) {
   musicVolume = val / 100;
-  if (musicNodes.master) {
-    musicNodes.master.gain.value = musicVolume;
-  }
+  if (audioCtx && audioCtx._master) audioCtx._master.gain.value = musicVolume;
 }
+
+// Init visualizer color
+document.querySelectorAll('.music-visualizer .vbar').forEach(v => {
+  v.style.background = TRACKS[0].color;
+});
 
 // ═══════════════════════════════════════════
 // Initialize
@@ -1257,6 +1974,7 @@ function setVolume(val) {
 renderQuote();
 renderQuest();
 updateHeader();
+checkAchievements();
 </script>
 </body>
 </html>
