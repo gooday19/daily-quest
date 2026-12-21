@@ -1,0 +1,12 @@
+const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('node:fs');
+const headers=['date','device','updated_at','day_points','completed','total','total_points','level','snapshot_json'];
+const progress=[headers],recommendations=[['date','id','title','difficulty','parent_id'],['2026-12-21','test-1','Draft a paragraph','medium','123'],['2026-12-21','test-1','Duplicate','easy',''],['2026-12-22','test-2','Tomorrow','easy','']];
+function sheet(rows){return {getLastRow:()=>rows.length,getMaxRows:()=>1000,getRange:(start,col,n=1,m=1)=>({getDisplayValues:()=>rows.slice(start-1,start-1+n).map(r=>r.slice(col-1,col-1+m).map(String)),setNumberFormat(){return this;},setValues(v){v.forEach((r,i)=>rows[start-1+i]=r);return this;}})};}
+const ctx={PropertiesService:{getScriptProperties:()=>({getProperty:k=>k==='DQ_KEY'?'a'.repeat(96):'mock-sheet'})},LockService:{getScriptLock:()=>({tryLock:()=>true,hasLock:()=>true,releaseLock(){}})},SpreadsheetApp:{openById:()=>({getSheetByName:n=>sheet(n==='Recommendations'?recommendations:progress)}),flush(){}},ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync(__dirname+'/Code.gs','utf8'),ctx);
+const day={date:'2026-12-21',points:25,total:1,completed:1,totalPoints:12345,level:62,decisions:{'test-1':'accepted'},quests:[{id:'1',sourceId:'test-1',difficulty:'medium',completed:true,repeat:false}]};
+const req={version:1,token:'a'.repeat(96),device:'device-1',date:day.date,days:[day]};const send=r=>ctx.doPost({postData:{contents:JSON.stringify(r)}});
+assert.equal(send({...req,token:'bad'}).ok,false);assert.equal(progress.length,1);assert.equal(send({...req,days:[{...day,completed:0}]}).ok,false);assert.equal(progress.length,1);
+let out=send(req);assert.equal(out.ok,true);assert.equal(out.recommendations.length,1);assert.equal(out.recommendations[0].id,'test-1');assert.equal(progress.length,2);assert.equal(JSON.parse(progress[1][8]).quests[0].completed,true);
+assert.equal(send({...req,days:[{...day,points:0,completed:0,quests:[{...day.quests[0],completed:false}]}]}).ok,true);assert.equal(progress.length,2);assert.equal(JSON.parse(progress[1][8]).quests[0].completed,false);
+assert.equal(send({...req,device:'=formula'}).ok,false);assert.equal(progress.length,2);assert.equal(ctx.doGet().ok,false);console.log('PASS: authentication, validation, one snapshot per device/day, completion undo, filtered deduplicated recommendations');
