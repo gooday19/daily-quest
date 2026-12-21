@@ -591,6 +591,20 @@
     from { opacity: 0; transform: translateX(-50%) translateY(-30px); }
     to { opacity: 1; transform: translateX(-50%) translateY(0); }
   }
+
+  /* Optional sync and backup */
+  .dq-sync summary { cursor:pointer; color:var(--gold); font-size:14px; font-weight:600; }
+  .dq-sync-fields { display:grid; gap:10px; margin-top:12px; font-size:12px; color:var(--text-secondary); }
+  .dq-sync-fields label { display:grid; gap:5px; }
+  .dq-sync-fields input:not([type=checkbox]):not([type=file]) { width:100%; min-width:0; background:var(--bg-input); border:1px solid var(--border); border-radius:8px; color:var(--text-primary); padding:9px; font-size:16px; }
+  .dq-sync-fields input[type=file] { max-width:100%; }
+  .dq-sync-fields .dq-check { display:flex; align-items:center; gap:8px; }
+  .dq-action { border:1px solid var(--gold-dim); border-radius:8px; background:var(--bg-input); color:var(--gold); padding:8px 10px; font:inherit; font-size:12px; cursor:pointer; white-space:nowrap; }
+  .dq-muted { color:var(--text-secondary); border-color:var(--border); }
+  .dq-sync-buttons { display:flex; gap:6px; flex-wrap:wrap; }
+  .dq-sync-row { display:flex; gap:6px; align-items:center; margin-top:10px; font-size:13px; }
+  .dq-sync-row span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  #dqRecommendations[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -711,6 +725,8 @@
       <button class="repeat-copy-btn" onclick="copyRepeatToTomorrow()">내일로 복사</button>
     </div>
 
+    <div class="card" id="dqRecommendations" hidden></div>
+
     <!-- Add Todo -->
     <div class="card">
       <div class="input-row">
@@ -726,6 +742,21 @@
 
     <!-- Todo List -->
     <div id="todoList"></div>
+
+    <details class="card dq-sync">
+      <summary>ChatGPT 연동 · 기록 백업</summary>
+      <div class="dq-sync-fields">
+        <p>비공개 시트의 추천을 확인하고, 기기에서 직접 완료한 퀘스트 상태를 공유합니다. 연결하지 않아도 기존 앱을 그대로 이용할 수 있습니다.</p>
+        <label>연동 URL<input id="dqEndpoint" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+        <label>연결 키<input id="dqToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="dq-check"><input id="dqShareTitles" type="checkbox"> 직접 입력한 퀘스트 이름도 공유 (환자 식별정보는 입력하지 마세요)</label>
+        <div class="dq-sync-buttons"><button class="dq-action" id="dqConnect">연결 저장</button><button class="dq-action" id="dqRefresh">지금 동기화</button><button class="dq-action dq-muted" id="dqDisconnect">연동 해제</button></div>
+        <p id="dqSyncStatus" role="status" aria-live="polite">연결 전</p>
+        <div class="dq-sync-buttons"><button class="dq-action" id="dqBackup">전체 기록 백업</button><button class="dq-action dq-muted" id="dqPrevious">복원 전 기록 백업</button></div>
+        <label>백업 파일 복원<input id="dqRestore" type="file" accept="application/json,.json"></label>
+      </div>
+    </details>
+
   </div>
 
   <!-- STATS TAB -->
@@ -1062,7 +1093,10 @@ function loadState() {
 }
 
 function saveState() {
-  try { localStorage.setItem('dailyquest', JSON.stringify(state)); } catch(e) {}
+  try {
+    localStorage.setItem('dailyquest', JSON.stringify(state));
+    window.DailyQuestSync?.onChange(selectedDate);
+  } catch(e) {}
 }
 
 // ═══════════════════════════════════════════
@@ -1196,6 +1230,7 @@ function copyRepeatToTomorrow() {
 
   state.totalRepeatCopied += copied;
   saveState();
+  window.DailyQuestSync?.onChange(tomorrow);
   checkAchievements();
 
   // Show feedback
@@ -1392,6 +1427,8 @@ function renderQuest() {
   } else {
     banner.classList.add('hidden');
   }
+
+  window.DailyQuestSync?.onRender();
 
   // Todo list
   const listEl = document.getElementById('todoList');
@@ -1976,5 +2013,6 @@ renderQuest();
 updateHeader();
 checkAchievements();
 </script>
+<script src="sync.js"></script>
 </body>
 </html>
