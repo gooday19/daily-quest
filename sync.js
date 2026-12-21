@@ -14,6 +14,7 @@
   try { cfg = JSON.parse(localStorage.getItem(CONFIG) || '{}') || {}; } catch { cfg = {}; }
   if (!allowedId(cfg.device)) cfg.device = randomId();
   cfg.pending = Object.fromEntries(Object.entries(cfg.pending || {}).filter(([date,rev]) => validDate(date) && typeof rev === 'string'));
+  cfg.manualRecs = Array.isArray(cfg.manualRecs) ? cfg.manualRecs.filter(validateRec) : [];
   let recommendations = [], viewedDate = '', inFlight = false, timer = null, rerun = false;
   const connected = () => endpointOK(cfg.endpoint || '') && /^[a-f0-9]{64,128}$/i.test(cfg.token || '');
   function persist() { localStorage.setItem(CONFIG, JSON.stringify(cfg)); }
@@ -30,20 +31,19 @@
     if (!own(state.syncDecisions,date)) { if (!create) return {}; state.syncDecisions[date] = {}; }
     return state.syncDecisions[date];
   }
-  function snapshot(date) {
+  function snapshot(date, shareTitles = cfg.shareTitles) {
     const todos = state.todos[date] || [];
     return {date, points: state.points[date] || 0, total: todos.length, completed: todos.filter(t => t.completed).length,
       totalPoints: getTotalPoints(), level: getLevel(getTotalPoints()),
       decisions: decisionMap(date),
       quests: todos.map(t => ({id:t.id, sourceId:t.sourceId || '', difficulty:t.difficulty, completed:t.completed, repeat:!!t.repeat,
-        ...(cfg.shareTitles ? {title:t.text} : {})}))};
+        ...(shareTitles ? {title:t.text} : {})}))};
   }
   function render() {
     const box = el('dqRecommendations');
     box.replaceChildren();
-    if (!connected()) { box.hidden = true; return; }
     const seen = new Set();
-    const items = recommendations.filter(r => r.date === selectedDate && !seen.has(r.id) && (seen.add(r.id), true) &&
+    const items = [...cfg.manualRecs, ...recommendations].filter(r => r.date === selectedDate && !seen.has(r.id) && (seen.add(r.id), true) &&
       !own(decisionMap(r.date), r.id) && !(state.todos[r.date] || []).some(t => t.sourceId === r.id));
     box.hidden = items.length === 0;
     if (!items.length) return;
@@ -59,7 +59,7 @@
     }
   }
   function decide(item, accept) {
-    if (!connected() || item.date !== selectedDate || own(decisionMap(item.date), item.id)) return;
+    if (item.date !== selectedDate || own(decisionMap(item.date), item.id)) return;
     const map = decisionMap(item.date, true);
     if (accept) {
       const todos = state.todos[item.date] || (state.todos[item.date] = []);
@@ -72,6 +72,38 @@
     saveState(); renderQuest(); updateHeader();
   }
   function validateRec(r) { return r && validDate(r.date) && allowedId(r.id) && typeof r.title === 'string' && r.title.trim() && r.title.length <= 300 && validDiff(r.difficulty); }
+  function manualStatus(message) { el('dqManualStatus').textContent = message; }
+  function importRecommendations(raw) {
+    try {
+      if (typeof raw !== 'string' || raw.length > 50000) throw Error('size');
+      const packet = JSON.parse(raw.trim());
+      if (packet.format !== 'daily-quest-recommendations' || packet.version !== 1 || !validDate(packet.date) || !Array.isArray(packet.quests) || packet.quests.length < 1 || packet.quests.length > 50) throw Error('schema');
+      const items = packet.quests.map(q=>({date:packet.date,id:q.id,title:q.title,difficulty:q.difficulty,parentId:q.parentId}));
+      if (!items.every(validateRec) || new Set(items.map(r=>r.id)).size!==items.length) throw Error('quest');
+      // Reject unexpected dates to avoid silently adding recommendations to the wrong day.
+      if (packet.date !== selectedDate) { manualStatus(`${packet.date} 추천입니다. 날짜를 ${packet.date}로 이동한 후 다시 가져오세요.`); return; }
+      const previous = cfg.manualRecs;
+      const known = new Set(previous.map(r=>r.date+'|'+r.id));
+      const newItems = items.filter(r=>!known.has(r.date+'|'+r.id) && !own(decisionMap(r.date),r.id) && !(state.todos[r.date]||[]).some(t=>t.sourceId===r.id));
+      cfg.manualRecs = previous.concat(newItems);
+      try { persist(); } catch (e) { cfg.manualRecs=previous; throw e; }
+      render();
+      manualStatus(newItems.length ? `추천 ${newItems.length}개를 가져왔습니다. 아래에서 추가 또는 제외하세요.` : '이미 가져왔거나 처리한 추천입니다.');
+      el('dqImportText').value='';
+    } catch { manualStatus('가져오지 못했습니다. ChatGPT가 제공한 추천 묶음 전체를 복사해 붙여넣으세요.'); }
+  }
+  async function pasteRecommendations() {
+    try { importRecommendations(await navigator.clipboard.readText()); }
+    catch { el('dqImportText').focus(); manualStatus('직접 붙여넣기 칸에 복사한 내용을 붙여넣고 가져오기를 누르세요.'); }
+  }
+  async function copyDay() {
+    const day = snapshot(selectedDate,el('dqExportTitles').checked);
+    // The user explicitly selects and copies only this day's record; no network request is made.
+    const raw = JSON.stringify({format:'daily-quest-progress',version:1,day});
+    el('dqExportText').value = raw;
+    try { await navigator.clipboard.writeText(raw); manualStatus('기록을 복사했습니다. ChatGPT 대화에 붙여넣으세요.'); }
+    catch { el('dqExportText').focus(); el('dqExportText').select?.(); manualStatus('아래 기록을 직접 복사한 후 ChatGPT 대화에 붙여넣으세요.'); }
+  }
   async function sync() {
     if (!connected()) return;
     if (inFlight) { rerun = true; return; }
@@ -158,6 +190,9 @@
     onRender() { render(); if (viewedDate !== selectedDate) { viewedDate = selectedDate; if (connected()) void sync(); } }
   };
   el('dqEndpoint').value = cfg.endpoint || ''; el('dqToken').value = cfg.token || ''; el('dqShareTitles').checked = !!cfg.shareTitles;
+  el('dqPaste').onclick = () => void pasteRecommendations();
+  el('dqImport').onclick = () => importRecommendations(el('dqImportText').value);
+  el('dqCopyDay').onclick = () => void copyDay();
   el('dqConnect').onclick = configure; el('dqDisconnect').onclick = disconnect;
   el('dqRefresh').onclick = () => { queue(selectedDate); void sync(); };
   el('dqBackup').onclick = exportBackup; el('dqRestore').onchange = e => void restore(e.target.files[0]); el('dqPrevious').onclick = downloadPrevious;
