@@ -1,4 +1,5 @@
 // Runs the original app and the sync extension together with an in-memory DOM and network.
+process.env.TZ='Asia/Seoul';
 const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
 const date='2026-12-21';
 const old={todos:{[date]:Array.from({length:7},(_,i)=>({id:String(i+1),text:'Test routine '+i,difficulty:i===3?'medium':'easy',completed:i<6,repeat:true}))},points:{'2026-12-20':12270,[date]:75},unlocked:[],streak:{current:1,max:10,lastDate:date},totalCompleted:6,hardCompleted:0,perfectDays:0,totalRepeatSet:7,totalRepeatCopied:0,earlyBird:0,activeDates:[date]};
@@ -39,5 +40,21 @@ const tick=()=>new Promise(r=>setImmediate(r));
   get('dqRestore').onchange({target:{files:[new Blob(['{"version":1,"state":{}}'])]}});await tick();assert.match(get('dqSyncStatus').textContent,/복원 실패/);assert.equal(get('levelNum').textContent,'62');
   // Restore a validated backup and preserve the current state before replacing it.
   get('dqRestore').onchange({target:{files:[new Blob([JSON.stringify({version:1,state:old})])]}});await tick();assert.match(get('dqSyncStatus').textContent,/복원 완료/);assert.equal(get('dayProgress').textContent,'6/7');assert.equal(JSON.parse(storage.get('dailyquest.backup.previous')).todos[date].length,8);
+  // Clipboard-only mode works for an existing device with no cloud connection.
+  storage.clear();storage.set('dailyquest',JSON.stringify(old));requests.length=0;
+  ({ctx,get,timers}=boot());
+  const packet={format:'daily-quest-recommendations',version:1,date,quests:[{id:'local-1',title:'Review draft',difficulty:'medium'},{id:'local-2',title:'Optional idea',difficulty:'easy'},{id:'local-3',title:'Test routine 0',difficulty:'easy'}]};
+  const manualImport=p=>{get('dqImportText').value=JSON.stringify(p);get('dqImport').click();};
+  manualImport({...packet,date:'2026-12-22'});assert.match(get('dqManualStatus').textContent,/날짜를/);assert.equal(get('dqRecommendations').hidden,true);
+  manualImport({...packet,quests:[{...packet.quests[0],id:'__proto__'}]});assert.match(get('dqManualStatus').textContent,/가져오지 못했습니다/);
+  manualImport(packet);assert.match(get('dqManualStatus').textContent,/추천 3개/);assert.equal(get('dayProgress').textContent,'6/7');assert.equal(get('dayPoints').textContent,'75');assert.equal(requests.length,0);
+  const localRow=title=>get('dqRecommendations').children.find(n=>n.children[0]?.textContent.includes(title));
+  localRow('Review draft').children[1].click();localRow('Optional idea').children[2].click();localRow('Test routine 0').children[1].click();
+  assert.equal(get('dayProgress').textContent,'6/8');assert.equal(get('dayPoints').textContent,'75');assert.equal(get('dqRecommendations').hidden,true);
+  manualImport(packet);assert.match(get('dqManualStatus').textContent,/이미 가져왔거나/);
+  ({ctx,get,timers}=boot());assert.equal(get('dqRecommendations').hidden,true);assert.equal(get('dayProgress').textContent,'6/8');assert.equal(get('levelNum').textContent,'62');
+  get('dqCopyDay').click();await tick();const progress=JSON.parse(get('dqExportText').value);assert.equal(progress.format,'daily-quest-progress');assert.equal(progress.day.points,75);assert.equal(progress.day.completed,6);assert.equal(progress.day.quests[0].title,undefined);assert.equal(progress.day.decisions['local-2'],'excluded');
+  get('dqExportTitles').checked=true;get('dqCopyDay').click();await tick();assert.equal(JSON.parse(get('dqExportText').value).day.quests[0].title,'Test routine 0');assert.equal(requests.length,0);
+  console.log('PASS: no-login import, wrong date/invalid ID protection, accept/exclude/dedupe, restart persistence, privacy-controlled summary, zero network requests');
   console.log('PASS: existing level 62/points/history, title privacy, accept/exclude/dedupe, completion/undo, offline retry/reload, export, invalid restore, safe valid restore');
 })().catch(e=>{console.error(e);process.exitCode=1;});
